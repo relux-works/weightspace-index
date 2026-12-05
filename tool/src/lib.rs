@@ -27,5 +27,6 @@ pub mod patch;
 pub(crate) mod publish;
 pub mod records;
 pub mod registry;
+pub mod runtimes;
 mod snapshot;
 pub mod tui;

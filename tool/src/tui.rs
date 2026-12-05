@@ -24,13 +24,14 @@ use ratatui::{Frame, Terminal};
 use crate::download::{PullFormat, PulledPatch, download_base_profile, pull_patch};
 use crate::engines::{
     DiscoveryRoots, EngineKind, EngineStatus, LaunchPlan, LocalModel, best_local_base,
-    detect_engines, discover_local_models, matches_base, plan_launch,
+    detect_engines, discover_local_models, matches_base, plan_launch_with_paths,
 };
 use crate::error::ToolError;
 use crate::ops::{ApplyStack, ConflictPolicy, Cx, PatchSpec, Progress, apply_stack};
 use crate::registry::{
     AppPaths, CatalogPatch, MergedCatalog, RegistryConfig, load_merged_catalog, sync_registry,
 };
+use crate::runtimes::{RuntimeInstallMethod, find_spec};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Screen {
@@ -52,10 +53,12 @@ pub enum TuiExitAction {
     Quit,
     PrintPaths(LaunchPlan),
     LaunchEngine(LaunchPlan),
+    InstallRuntime(String),
 }
 
 /// Headless state machine powering the TUI (unit-testable without a terminal).
 pub struct TuiApp {
+    pub paths: AppPaths,
     pub screen: Screen,
     pub engines: Vec<EngineStatus>,
     pub engine_idx: usize,
@@ -82,7 +85,17 @@ impl TuiApp {
         catalog: MergedCatalog,
         local_models: Vec<LocalModel>,
     ) -> Self {
+        Self::with_paths(AppPaths::resolve(), engines, catalog, local_models)
+    }
+
+    pub fn with_paths(
+        paths: AppPaths,
+        engines: Vec<EngineStatus>,
+        catalog: MergedCatalog,
+        local_models: Vec<LocalModel>,
+    ) -> Self {
         let mut app = Self {
+            paths,
             screen: Screen::SelectEngine,
             engines,
             engine_idx: 0,
@@ -218,18 +231,19 @@ impl TuiApp {
                 p.peft_adapter.as_deref().or(p.gguf_adapter.as_deref())
             }
         });
-        let plan = plan_launch(
+        let plan = plan_launch_with_paths(
             engine,
             &patch,
             self.base_path.as_deref(),
             self.patched_model_path.as_deref(),
             adapter,
+            &self.paths,
         );
         self.launch_plan = Some(plan);
         self.ready_choice = 0;
         self.screen = Screen::Ready;
         self.status_line =
-            "Patch ready. Choose: [1] Launch engine or [2] Print absolute paths.".into();
+            "Patch ready. Choose: [1] Launch / install runtime or [2] Print absolute paths.".into();
     }
 
     pub fn local_count_for_engine(&self, engine: EngineKind) -> usize {
@@ -265,7 +279,7 @@ pub fn run_tui(
     let catalog = load_merged_catalog(cfg, paths, registry_filter, true)?;
     let roots = DiscoveryRoots::from_env(paths);
     let local_models = discover_local_models(&roots);
-    let mut app = TuiApp::new(engines, catalog, local_models);
+    let mut app = TuiApp::with_paths(paths.clone(), engines, catalog, local_models);
 
     enable_raw_mode().map_err(|e| ToolError::io("terminal", e))?;
     let mut stdout = io::stdout();
@@ -410,7 +424,7 @@ fn event_loop(
                     if key.code == KeyCode::Char('1')
                         && let Some(plan) = app.launch_plan.clone()
                     {
-                        return Ok(TuiExitAction::LaunchEngine(plan));
+                        return Ok(primary_ready_action(plan));
                     }
                 }
                 KeyCode::Down | KeyCode::Char('j') | KeyCode::Char('2') => {
@@ -424,7 +438,7 @@ fn event_loop(
                 KeyCode::Enter => {
                     if let Some(plan) = app.launch_plan.clone() {
                         return if app.ready_choice == 0 {
-                            Ok(TuiExitAction::LaunchEngine(plan))
+                            Ok(primary_ready_action(plan))
                         } else {
                             Ok(TuiExitAction::PrintPaths(plan))
                         };
@@ -950,6 +964,31 @@ fn render_prepare(f: &mut Frame, area: ratatui::layout::Rect, app: &TuiApp) {
     f.render_widget(body, area);
 }
 
+fn can_auto_install_managed(
+    plan: &LaunchPlan,
+) -> Option<&'static crate::runtimes::ManagedRuntimeSpec> {
+    if !plan.requires_custom_runtime || plan.executable.is_some() {
+        return None;
+    }
+    let rt_id = plan.managed_runtime_id.as_deref()?;
+    let spec = find_spec(rt_id)?;
+    if spec.platform.is_supported_on_current_host()
+        && spec.method != RuntimeInstallMethod::ManualDownload
+    {
+        Some(spec)
+    } else {
+        None
+    }
+}
+
+fn primary_ready_action(plan: LaunchPlan) -> TuiExitAction {
+    if let Some(spec) = can_auto_install_managed(&plan) {
+        TuiExitAction::InstallRuntime(spec.id.to_owned())
+    } else {
+        TuiExitAction::LaunchEngine(plan)
+    }
+}
+
 fn render_ready(f: &mut Frame, area: ratatui::layout::Rect, app: &TuiApp) {
     let Some(plan) = &app.launch_plan else {
         return;
@@ -959,8 +998,20 @@ fn render_ready(f: &mut Frame, area: ratatui::layout::Rect, app: &TuiApp) {
         .constraints([Constraint::Length(6), Constraint::Min(6)])
         .split(area);
 
-    let launch_label = if plan.requires_custom_runtime && plan.executable.is_none() {
+    let launch_label = if let Some(spec) = can_auto_install_managed(plan) {
+        format!(
+            "[1] Install isolated '{}' runtime (explicit consent; stock engines untouched)",
+            spec.id
+        )
+    } else if plan.requires_custom_runtime && plan.executable.is_none() {
         "[1] Show specialized runtime guide + exact launch command (not stock llama.cpp)".to_owned()
+    } else if plan.requires_custom_runtime && plan.executable.is_some() {
+        format!(
+            "[1] Launch isolated '{}' runtime (stock engines untouched)",
+            plan.managed_runtime_id
+                .as_deref()
+                .unwrap_or(plan.engine.label())
+        )
     } else if plan.engine_installed {
         format!(
             "[1] Launch {} with recommended parameters",

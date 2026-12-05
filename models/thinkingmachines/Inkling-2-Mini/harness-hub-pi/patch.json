@@ -1,0 +1,26 @@
+{
+  "contract_version": 1,
+  "title": "Harbor pi coding agent LoRA",
+  "summary": "RL-trained rank-32 LoRA for the pi coding agent at high reasoning effort: +12.7 pp Terminal-Bench 2.1 (1 h avg@3) with 22\u201333% fewer tool calls and ~40% fewer output tokens.",
+  "kind": "lora",
+  "authors": [
+    {
+      "name": "Hugging Face (harness-hub)",
+      "url": "https://huggingface.co/harness-hub"
+    }
+  ],
+  "submitter": "ivanopcode",
+  "license": "Apache-2.0",
+  "tags": [
+    "coding-agent",
+    "pi",
+    "rl",
+    "harbor"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "status": "active"
+    }
+  ]
+}

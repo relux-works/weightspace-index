@@ -1,0 +1,35 @@
+{
+  "contract_version": 1,
+  "source": {
+    "url": "https://huggingface.co/harness-hub/Qwen3.8-27B-think-pi-adapted",
+    "title": "harness-hub/Qwen3.8-27B-think-pi-adapted model card"
+  },
+  "affiliation": "Hugging Face",
+  "conditions": "Evaluated under the pi harness: one attempt per task, 100-step budget, thinking on at default xhigh effort with up to 32k output tokens per call, text-only, temperature 0.8, top_p 1.0, paired against Qwen/Qwen3.8-27B with thinking on.",
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 1.0,
+    "max_tokens": 32768,
+    "thinking": true
+  },
+  "measures": [
+    {
+      "benchmark": "SWE-bench Pro (hard 51)",
+      "metric": "pass@1",
+      "unit": "%",
+      "baseline": 74.5,
+      "patched": 76.5,
+      "better": "higher",
+      "samples_per_item": 1
+    },
+    {
+      "benchmark": "Terminal-Bench 2.1",
+      "metric": "pass@1",
+      "unit": "%",
+      "baseline": 60.9,
+      "patched": 57.5,
+      "better": "higher",
+      "samples_per_item": 1
+    }
+  ]
+}

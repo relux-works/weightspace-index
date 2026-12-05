@@ -1,0 +1,26 @@
+{
+  "contract_version": 1,
+  "title": "Harbor Codex CLI coding agent LoRA",
+  "summary": "RL-trained rank-32 LoRA for Codex CLI at high reasoning effort: +14.0 pp SWE-bench Pro avg@3 (46.7% \u2192 60.7%) with 33\u201344% fewer output tokens.",
+  "kind": "lora",
+  "authors": [
+    {
+      "name": "Hugging Face (harness-hub)",
+      "url": "https://huggingface.co/harness-hub"
+    }
+  ],
+  "submitter": "ivanopcode",
+  "license": "Apache-2.0",
+  "tags": [
+    "coding-agent",
+    "codex",
+    "rl",
+    "harbor"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "status": "active"
+    }
+  ]
+}

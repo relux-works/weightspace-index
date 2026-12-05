@@ -1,0 +1,54 @@
+{
+  "contract_version": 1,
+  "source": {
+    "url": "https://huggingface.co/harness-hub/Inkling-2-Mini-hermes-adapted",
+    "title": "harness-hub/Inkling-2-Mini-hermes-adapted model card"
+  },
+  "affiliation": "Hugging Face",
+  "conditions": "Evaluated under Hermes Agent v0.22.6 in HF Sandboxes, reasoning effort high, temperature 1.0, 131k context, up to 32k output tokens per turn, 100 steps per attempt, paired per task against thinkingmachines/Inkling-2-Mini.",
+  "sampling": {
+    "temperature": 1.0,
+    "max_tokens": 32768,
+    "thinking": true
+  },
+  "measures": [
+    {
+      "benchmark": "SWE-bench Pro (hard 51)",
+      "metric": "pass@3",
+      "unit": "%",
+      "baseline": 72.0,
+      "patched": 84.0,
+      "better": "higher",
+      "samples_per_item": 3
+    },
+    {
+      "benchmark": "SWE-bench Pro (hard 51)",
+      "name": "avg@3",
+      "metric": "avg@3",
+      "unit": "%",
+      "baseline": 59.5,
+      "patched": 64.1,
+      "better": "higher",
+      "samples_per_item": 3
+    },
+    {
+      "benchmark": "Terminal-Bench 2.1 (1 h)",
+      "metric": "pass@3",
+      "unit": "%",
+      "baseline": 69.8,
+      "patched": 73.3,
+      "better": "higher",
+      "samples_per_item": 3
+    },
+    {
+      "benchmark": "Terminal-Bench 2.1 (1 h)",
+      "name": "avg@3",
+      "metric": "avg@3",
+      "unit": "%",
+      "baseline": 60.9,
+      "patched": 60.9,
+      "better": "higher",
+      "samples_per_item": 3
+    }
+  ]
+}

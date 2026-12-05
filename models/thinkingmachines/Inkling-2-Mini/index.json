@@ -52,6 +52,258 @@
           "version": 1
         }
       ]
+    },
+    {
+      "authors": [
+        {
+          "name": "Hugging Face (harness-hub)",
+          "url": "https://huggingface.co/harness-hub"
+        }
+      ],
+      "kind": "lora",
+      "latest": 1,
+      "license": "Apache-2.0",
+      "slug": "harness-hub-codex",
+      "submitter": "ivanopcode",
+      "summary": "RL-trained rank-32 LoRA for Codex CLI at high reasoning effort: +14.0 pp SWE-bench Pro avg@3 (46.7% → 60.7%) with 33–44% fewer output tokens.",
+      "tags": [
+        "coding-agent",
+        "codex",
+        "rl",
+        "harbor"
+      ],
+      "title": "Harbor Codex CLI coding agent LoRA",
+      "versions": [
+        {
+          "assessments": [],
+          "changelog": "Initial import of harness-hub/Inkling-2-Mini-codex-adapted (rank 32 PEFT) and its upstream F16 GGUF LoRA.",
+          "files": [
+            {
+              "format": "safetensors",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "adapter_model.safetensors",
+                  "repo_id": "harness-hub/Inkling-2-Mini-codex-adapted",
+                  "repo_type": "model",
+                  "revision": "a82c463b5c7715d35baed9a9d58b155756c84ef5"
+                }
+              ],
+              "name": "adapter_model.safetensors",
+              "role": "source",
+              "sha256": "e35567ab39e43dd2c1409e64ce5ec7238927a5d114cbc4e31b663c692273550c",
+              "size_bytes": 53507400
+            },
+            {
+              "format": "json",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "adapter_config.json",
+                  "repo_id": "harness-hub/Inkling-2-Mini-codex-adapted",
+                  "repo_type": "model",
+                  "revision": "a82c463b5c7715d35baed9a9d58b155756c84ef5"
+                }
+              ],
+              "name": "adapter_config.json",
+              "role": "source",
+              "sha256": "a84f0f3ebda595e925c5a2542ccdac1c4e2a274db5a62fcc60b492446e4ced91",
+              "size_bytes": 1147
+            },
+            {
+              "derived_from": [
+                "e35567ab39e43dd2c1409e64ce5ec7238927a5d114cbc4e31b663c692273550c"
+              ],
+              "format": "gguf",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "Inkling-2-Mini-codex-adapted-lora-F16.gguf",
+                  "repo_id": "harness-hub/Inkling-2-Mini-codex-adapted-GGUF",
+                  "repo_type": "model",
+                  "revision": "36204c34462f4f84d2fc55281b2de7dd9ecd0e82"
+                }
+              ],
+              "name": "Inkling-2-Mini-codex-adapted-lora-F16.gguf",
+              "role": "derived",
+              "sha256": "6d7a452b7aa31cc15392ab1b7251da7688bbff00300a2b70a7cac025dd914876",
+              "size_bytes": 26752000
+            }
+          ],
+          "runs": [],
+          "status": "active",
+          "target_profile": "nvfp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "authors": [
+        {
+          "name": "Hugging Face (harness-hub)",
+          "url": "https://huggingface.co/harness-hub"
+        }
+      ],
+      "kind": "lora",
+      "latest": 1,
+      "license": "Apache-2.0",
+      "slug": "harness-hub-hermes",
+      "submitter": "ivanopcode",
+      "summary": "RL-trained rank-32 LoRA for Hermes Agent at high reasoning effort: +12.0 pp SWE-bench Pro pass@3 (72.0% → 84.0%) with 37–40% fewer output tokens.",
+      "tags": [
+        "coding-agent",
+        "hermes",
+        "rl",
+        "harbor"
+      ],
+      "title": "Harbor Hermes Agent coding LoRA",
+      "versions": [
+        {
+          "assessments": [],
+          "changelog": "Initial import of harness-hub/Inkling-2-Mini-hermes-adapted (rank 32 PEFT) and its upstream F16 GGUF LoRA.",
+          "files": [
+            {
+              "format": "safetensors",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "adapter_model.safetensors",
+                  "repo_id": "harness-hub/Inkling-2-Mini-hermes-adapted",
+                  "repo_type": "model",
+                  "revision": "df327d81a82f124e6f8abf2ae303c04922ee5130"
+                }
+              ],
+              "name": "adapter_model.safetensors",
+              "role": "source",
+              "sha256": "b10a3e00c0f0f5768bcbd1f727ad1f280c9fdfc4695a7c996f9cb1cc4b088112",
+              "size_bytes": 53507400
+            },
+            {
+              "format": "json",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "adapter_config.json",
+                  "repo_id": "harness-hub/Inkling-2-Mini-hermes-adapted",
+                  "repo_type": "model",
+                  "revision": "df327d81a82f124e6f8abf2ae303c04922ee5130"
+                }
+              ],
+              "name": "adapter_config.json",
+              "role": "source",
+              "sha256": "a84f0f3ebda595e925c5a2542ccdac1c4e2a274db5a62fcc60b492446e4ced91",
+              "size_bytes": 1147
+            },
+            {
+              "derived_from": [
+                "b10a3e00c0f0f5768bcbd1f727ad1f280c9fdfc4695a7c996f9cb1cc4b088112"
+              ],
+              "format": "gguf",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "Inkling-2-Mini-hermes-adapted-lora-F16.gguf",
+                  "repo_id": "harness-hub/Inkling-2-Mini-hermes-adapted-GGUF",
+                  "repo_type": "model",
+                  "revision": "c7297318fae81c97af11484ab5a3f90a704c670f"
+                }
+              ],
+              "name": "Inkling-2-Mini-hermes-adapted-lora-F16.gguf",
+              "role": "derived",
+              "sha256": "9746d58d23bea31ce67acbe1721cea9ef8d20ab4bacbafa0f96cddd66b87a8a7",
+              "size_bytes": 26752000
+            }
+          ],
+          "runs": [],
+          "status": "active",
+          "target_profile": "nvfp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "authors": [
+        {
+          "name": "Hugging Face (harness-hub)",
+          "url": "https://huggingface.co/harness-hub"
+        }
+      ],
+      "kind": "lora",
+      "latest": 1,
+      "license": "Apache-2.0",
+      "slug": "harness-hub-pi",
+      "submitter": "ivanopcode",
+      "summary": "RL-trained rank-32 LoRA for the pi coding agent at high reasoning effort: +12.7 pp Terminal-Bench 2.1 (1 h avg@3) with 22–33% fewer tool calls and ~40% fewer output tokens.",
+      "tags": [
+        "coding-agent",
+        "pi",
+        "rl",
+        "harbor"
+      ],
+      "title": "Harbor pi coding agent LoRA",
+      "versions": [
+        {
+          "assessments": [],
+          "changelog": "Initial import of harness-hub/Inkling-2-Mini-pi-adapted (rank 32 PEFT) and its upstream F16 GGUF LoRA.",
+          "files": [
+            {
+              "format": "safetensors",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "adapter_model.safetensors",
+                  "repo_id": "harness-hub/Inkling-2-Mini-pi-adapted",
+                  "repo_type": "model",
+                  "revision": "4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c"
+                }
+              ],
+              "name": "adapter_model.safetensors",
+              "role": "source",
+              "sha256": "fbe6a110c14435d6ccaede0f9d3e0ecb8040f5c16029a6d5e38bbd77858b0b12",
+              "size_bytes": 53507400
+            },
+            {
+              "format": "json",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "adapter_config.json",
+                  "repo_id": "harness-hub/Inkling-2-Mini-pi-adapted",
+                  "repo_type": "model",
+                  "revision": "4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c"
+                }
+              ],
+              "name": "adapter_config.json",
+              "role": "source",
+              "sha256": "a84f0f3ebda595e925c5a2542ccdac1c4e2a274db5a62fcc60b492446e4ced91",
+              "size_bytes": 1147
+            },
+            {
+              "derived_from": [
+                "fbe6a110c14435d6ccaede0f9d3e0ecb8040f5c16029a6d5e38bbd77858b0b12"
+              ],
+              "format": "gguf",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "Inkling-2-Mini-pi-adapted-lora-F16.gguf",
+                  "repo_id": "harness-hub/Inkling-2-Mini-pi-adapted-GGUF",
+                  "repo_type": "model",
+                  "revision": "610e917bb610be98cbfd0873ad1f28c56775cea5"
+                }
+              ],
+              "name": "Inkling-2-Mini-pi-adapted-lora-F16.gguf",
+              "role": "derived",
+              "sha256": "cb4e8974357f1014b161a57533e6aca626fcc55a0f4300ef61c08d671bbb78dc",
+              "size_bytes": 26752000
+            }
+          ],
+          "runs": [],
+          "status": "active",
+          "target_profile": "nvfp4",
+          "version": 1
+        }
+      ]
     }
   ],
   "profiles": [

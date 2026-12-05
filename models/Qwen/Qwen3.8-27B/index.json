@@ -344,6 +344,91 @@
     {
       "authors": [
         {
+          "name": "Hugging Face (harness-hub)",
+          "url": "https://huggingface.co/harness-hub"
+        }
+      ],
+      "kind": "lora",
+      "latest": 1,
+      "license": "Apache-2.0",
+      "slug": "harness-hub-think-pi",
+      "submitter": "ivanopcode",
+      "summary": "RL-trained rank-32 LoRA for pi with thinking enabled (xhigh): 76.5% SWE-bench Pro (+2.0 pp over base thinking) with 35–42% fewer output tokens.",
+      "tags": [
+        "coding-agent",
+        "pi",
+        "thinking",
+        "rl",
+        "harbor"
+      ],
+      "title": "Harbor pi coding agent LoRA (thinking)",
+      "versions": [
+        {
+          "assessments": [],
+          "changelog": "Initial import of harness-hub/Qwen3.8-27B-think-pi-adapted (rank 32 PEFT) and its upstream F16 GGUF LoRA.",
+          "files": [
+            {
+              "format": "safetensors",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "adapter_model.safetensors",
+                  "repo_id": "harness-hub/Qwen3.8-27B-think-pi-adapted",
+                  "repo_type": "model",
+                  "revision": "1bf7759c39831f13b21a0801d72bbd4b10cdb43b"
+                }
+              ],
+              "name": "adapter_model.safetensors",
+              "role": "source",
+              "sha256": "10018177004fd6cb66f0a053c80a3fb2be496628c917b8a3bdeefaaefc66453f",
+              "size_bytes": 637610624
+            },
+            {
+              "format": "json",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "adapter_config.json",
+                  "repo_id": "harness-hub/Qwen3.8-27B-think-pi-adapted",
+                  "repo_type": "model",
+                  "revision": "1bf7759c39831f13b21a0801d72bbd4b10cdb43b"
+                }
+              ],
+              "name": "adapter_config.json",
+              "role": "source",
+              "sha256": "601308a9a324c7d9664d6c76f8558dd11f65c6113c15cc0fa45fb7b5544e4357",
+              "size_bytes": 1195
+            },
+            {
+              "derived_from": [
+                "10018177004fd6cb66f0a053c80a3fb2be496628c917b8a3bdeefaaefc66453f"
+              ],
+              "format": "gguf",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "Qwen3.8-27B-think-pi-adapted-lora-F16.gguf",
+                  "repo_id": "harness-hub/Qwen3.8-27B-think-pi-adapted-GGUF",
+                  "repo_type": "model",
+                  "revision": "1a685f0af50af03a911e13d67e4ae8ea6ccb78db"
+                }
+              ],
+              "name": "Qwen3.8-27B-think-pi-adapted-lora-F16.gguf",
+              "role": "derived",
+              "sha256": "77653288798b9953fe681714edab2426b845f4d4a1dcb98b97721cdad7cb21a5",
+              "size_bytes": 318803808
+            }
+          ],
+          "runs": [],
+          "status": "active",
+          "target_profile": "bf16",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "authors": [
+        {
           "name": "SuperQwen",
           "url": "https://huggingface.co/superqwen"
         }

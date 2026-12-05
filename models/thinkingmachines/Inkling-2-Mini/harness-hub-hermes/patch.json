@@ -1,0 +1,26 @@
+{
+  "contract_version": 1,
+  "title": "Harbor Hermes Agent coding LoRA",
+  "summary": "RL-trained rank-32 LoRA for Hermes Agent at high reasoning effort: +12.0 pp SWE-bench Pro pass@3 (72.0% \u2192 84.0%) with 37\u201340% fewer output tokens.",
+  "kind": "lora",
+  "authors": [
+    {
+      "name": "Hugging Face (harness-hub)",
+      "url": "https://huggingface.co/harness-hub"
+    }
+  ],
+  "submitter": "ivanopcode",
+  "license": "Apache-2.0",
+  "tags": [
+    "coding-agent",
+    "hermes",
+    "rl",
+    "harbor"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "status": "active"
+    }
+  ]
+}

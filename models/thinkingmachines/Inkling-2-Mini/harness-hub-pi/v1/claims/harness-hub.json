@@ -1,0 +1,54 @@
+{
+  "contract_version": 1,
+  "source": {
+    "url": "https://huggingface.co/harness-hub/Inkling-2-Mini-pi-adapted",
+    "title": "harness-hub/Inkling-2-Mini-pi-adapted model card"
+  },
+  "affiliation": "Hugging Face",
+  "conditions": "Evaluated under pi 1.7.0 in HF Sandboxes, reasoning effort high, temperature 1.0, 131k context, up to 32k output tokens per turn, 100-step limit, paired per task against thinkingmachines/Inkling-2-Mini.",
+  "sampling": {
+    "temperature": 1.0,
+    "max_tokens": 32768,
+    "thinking": true
+  },
+  "measures": [
+    {
+      "benchmark": "Terminal-Bench 2.1 (1 h)",
+      "metric": "avg@3",
+      "unit": "%",
+      "baseline": 44.2,
+      "patched": 56.9,
+      "better": "higher",
+      "samples_per_item": 3
+    },
+    {
+      "benchmark": "Terminal-Bench 2.1 (1 h)",
+      "name": "pass@3",
+      "metric": "pass@3",
+      "unit": "%",
+      "baseline": 56.2,
+      "patched": 70.8,
+      "better": "higher",
+      "samples_per_item": 3
+    },
+    {
+      "benchmark": "Terminal-Bench 2.1 (4 h)",
+      "name": "4 h budget avg@3",
+      "metric": "avg@3",
+      "unit": "%",
+      "baseline": 58.1,
+      "patched": 61.0,
+      "better": "higher",
+      "samples_per_item": 3
+    },
+    {
+      "benchmark": "SWE-bench Pro (hard 51)",
+      "metric": "pass@1",
+      "unit": "%",
+      "baseline": 66.7,
+      "patched": 70.6,
+      "better": "higher",
+      "samples_per_item": 1
+    }
+  ]
+}

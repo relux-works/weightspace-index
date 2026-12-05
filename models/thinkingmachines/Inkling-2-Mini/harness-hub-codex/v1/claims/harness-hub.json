@@ -1,0 +1,52 @@
+{
+  "contract_version": 1,
+  "source": {
+    "url": "https://huggingface.co/harness-hub/Inkling-2-Mini-codex-adapted",
+    "title": "harness-hub/Inkling-2-Mini-codex-adapted model card"
+  },
+  "affiliation": "Hugging Face",
+  "conditions": "Evaluated under Codex CLI in HF Sandboxes, reasoning effort high, paired per task against thinkingmachines/Inkling-2-Mini (SWE-bench Pro hard 51: 2 h per task, 50 graded tasks; Terminal-Bench 2.1: 1 h per task, 79 graded tasks).",
+  "sampling": {
+    "thinking": true
+  },
+  "measures": [
+    {
+      "benchmark": "SWE-bench Pro (hard 51)",
+      "metric": "avg@3",
+      "unit": "%",
+      "baseline": 46.7,
+      "patched": 60.7,
+      "better": "higher",
+      "samples_per_item": 3
+    },
+    {
+      "benchmark": "SWE-bench Pro (hard 51)",
+      "name": "pass@3",
+      "metric": "pass@3",
+      "unit": "%",
+      "baseline": 66.0,
+      "patched": 74.0,
+      "better": "higher",
+      "samples_per_item": 3
+    },
+    {
+      "benchmark": "Terminal-Bench 2.1 (1 h)",
+      "metric": "avg@3",
+      "unit": "%",
+      "baseline": 54.0,
+      "patched": 55.3,
+      "better": "higher",
+      "samples_per_item": 3
+    },
+    {
+      "benchmark": "Terminal-Bench 2.1 (1 h)",
+      "name": "pass@3",
+      "metric": "pass@3",
+      "unit": "%",
+      "baseline": 64.6,
+      "patched": 65.8,
+      "better": "higher",
+      "samples_per_item": 3
+    }
+  ]
+}

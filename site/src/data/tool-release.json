@@ -1,20 +1,20 @@
 {
-  "tag": "v0.2.0",
-  "toolVersion": "0.2.0",
-  "published": "2026-11-23",
+  "tag": "v0.3.0",
+  "toolVersion": "0.3.0",
+  "published": "2026-12-05",
   "assets": [
     {
       "target": "aarch64-apple-darwin",
       "os": "macos",
       "label": "macOS",
       "arch": "Apple Silicon",
-      "name": "weightspace-v0.2.0-aarch64-apple-darwin.tar.gz",
-      "size": 4154431,
-      "sha256": "ded56a8a5693049f3ba0303cb0fb47442da87cf8f53d7b00c815669e22bdb525",
+      "name": "weightspace-v0.3.0-aarch64-apple-darwin.tar.gz",
+      "size": 4200547,
+      "sha256": "e6cba6d3e080aee45d2c7a7048400fe23d0f95d7434c9d2ef77796f3f95a408b",
       "binary": {
-        "name": "weightspace-v0.2.0-aarch64-apple-darwin",
-        "size": 11459744,
-        "sha256": "b32d4cfd28ddce722c3c1cbabb910c106ee07489d172b33e8938b7413e832bee"
+        "name": "weightspace-v0.3.0-aarch64-apple-darwin",
+        "size": 11589776,
+        "sha256": "cc05123559e6c83dd7804bff2c73f0c0f8e9977705480048d677c13c9e3b607d"
       }
     },
     {
@@ -22,13 +22,13 @@
       "os": "linux",
       "label": "Linux",
       "arch": "x86_64",
-      "name": "weightspace-v0.2.0-x86_64-unknown-linux-musl.tar.gz",
-      "size": 4942736,
-      "sha256": "41b43218977d031b90c729b38152b5908a4681c7b64daf736a41069903e750b9",
+      "name": "weightspace-v0.3.0-x86_64-unknown-linux-musl.tar.gz",
+      "size": 4995958,
+      "sha256": "14add5d075ed318884af7dc8e484e52bd2145f398b79856812719f4a9253c4e4",
       "binary": {
-        "name": "weightspace-v0.2.0-x86_64-unknown-linux-musl",
-        "size": 13578936,
-        "sha256": "d7a1dea46b155e23baa34a19dbb38c86eb26054e145b71ffd6f63227f831546b"
+        "name": "weightspace-v0.3.0-x86_64-unknown-linux-musl",
+        "size": 13728640,
+        "sha256": "2c3af61e8bd95c3dcdd89039d07b54afa116f4b48c8f5313ec8d772e3a21645b"
       }
     },
     {
@@ -36,13 +36,13 @@
       "os": "windows",
       "label": "Windows",
       "arch": "x86_64",
-      "name": "weightspace-v0.2.0-x86_64-pc-windows-msvc.zip",
-      "size": 8052588,
-      "sha256": "6c02e66f0ffdc0cbe538e2e37c13f8cc7c5115640495e8b8d57c27df93da5a83",
+      "name": "weightspace-v0.3.0-x86_64-pc-windows-msvc.zip",
+      "size": 8149196,
+      "sha256": "66e7ef4b73181dd7779a6110e63cd533c0be968ef3ac775b1b12071924d74ade",
       "binary": {
-        "name": "weightspace-v0.2.0-x86_64-pc-windows-msvc.exe",
-        "size": 10894848,
-        "sha256": "ebf6ed206c88a027d11cccf8ae043ca6f65cfe4bd344dc3058fe324b6a3de4de"
+        "name": "weightspace-v0.3.0-x86_64-pc-windows-msvc.exe",
+        "size": 11043840,
+        "sha256": "bc0db0932bf3bf5cd686ecd571022796cdee3877ccde6b6bb9f67e2280e5f699"
       }
     }
   ]

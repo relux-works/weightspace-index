@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { activeVersion, discoveryText, readCoverage, columnBins } from "../src/lib/catalog.ts";
+import { activeVersion, discoveryText, formats, readCoverage, columnBins } from "../src/lib/catalog.ts";
 import { validateStudy } from "../src/lib/combinations.ts";
 import type { Patch, Run, Version } from "../src/lib/index.ts";
 
@@ -83,4 +83,12 @@ test("search shows only facets that can narrow the list", async () => {
   const two = facetOptions([entry("A/a", ["LoRA", "Replacement"]), entry("B/b", ["LoRA"])] as never);
   assert.deepEqual(two.map(f => f.key), ["base", "format"]);
   assert.deepEqual(two.find(f => f.key === "format")!.options, [{ value: "LoRA", label: "LoRA", count: 2 }, { value: "Replacement", label: "Replacement", count: 1 }]);
+});
+
+test("sidecar patches report only the Sidecar format badge", () => {
+  const v = {
+    patch: { kind: "sidecar" },
+    files: [{ name: "loop_adapter_mlx.safetensors" }, { name: "loop_adapter_mlx.json" }],
+  } as unknown as Version;
+  assert.deepEqual(formats(v), ["Sidecar"]);
 });

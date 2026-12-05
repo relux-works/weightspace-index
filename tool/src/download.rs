@@ -20,6 +20,7 @@ pub enum PullFormat {
     Peft,
     Gguf,
     Replacement,
+    Sidecar,
     All,
 }
 
@@ -30,10 +31,11 @@ impl PullFormat {
             "peft" | "safetensors" => Ok(Self::Peft),
             "gguf" => Ok(Self::Gguf),
             "replacement" => Ok(Self::Replacement),
+            "sidecar" => Ok(Self::Sidecar),
             "all" => Ok(Self::All),
             _ => Err(ToolError::InvalidArgument {
                 detail: format!(
-                    "unknown --format {s:?}; expected auto, peft, gguf, replacement, or all"
+                    "unknown --format {s:?}; expected auto, peft, gguf, replacement, sidecar, or all"
                 ),
             }),
         }
@@ -45,6 +47,7 @@ pub struct PulledPatch {
     pub dir: PathBuf,
     pub files: Vec<PathBuf>,
     pub replacement_file: Option<PathBuf>,
+    pub sidecar_files: Vec<PathBuf>,
     pub gguf_adapter: Option<PathBuf>,
     pub peft_adapter: Option<PathBuf>,
 }
@@ -87,6 +90,16 @@ pub fn select_artifacts<'a>(
             .filter(|f| f.role == "source" && f.name.ends_with(".safetensors"))
             .collect()
     };
+    let pick_sidecar = || -> Vec<&'a PatchArtifact> {
+        patch
+            .files
+            .iter()
+            .filter(|f| {
+                f.role == "source"
+                    && (f.name.ends_with(".safetensors") || f.name.ends_with(".json"))
+            })
+            .collect()
+    };
 
     match format {
         PullFormat::All => patch.files.iter().collect(),
@@ -114,7 +127,21 @@ pub fn select_artifacts<'a>(
                 v
             }
         }
+        PullFormat::Sidecar => {
+            let v = pick_sidecar();
+            if v.is_empty() {
+                patch.files.iter().collect()
+            } else {
+                v
+            }
+        }
         PullFormat::Auto => {
+            if patch.kind == "sidecar" {
+                let s = pick_sidecar();
+                if !s.is_empty() {
+                    return s;
+                }
+            }
             if prefer_gguf {
                 let g = pick_gguf();
                 if !g.is_empty() {
@@ -157,13 +184,18 @@ pub fn pull_patch(
     let artifacts = select_artifacts(patch, format, prefer_gguf);
     let mut files = Vec::new();
     let mut replacement_file = None;
+    let mut sidecar_files = Vec::new();
     let mut gguf_adapter = None;
     let mut peft_adapter = None;
 
     for art in artifacts {
         let out_path = dest_dir.join(&art.name);
         fetch_verified_artifact(patch, art, &out_path, on_progress)?;
-        if patch.kind == "replacement" && art.role == "source" && art.name.ends_with(".safetensors")
+        if patch.kind == "sidecar" {
+            sidecar_files.push(out_path.clone());
+        } else if patch.kind == "replacement"
+            && art.role == "source"
+            && art.name.ends_with(".safetensors")
         {
             replacement_file = Some(out_path.clone());
         } else if art.name.to_ascii_lowercase().ends_with(".gguf") {
@@ -178,6 +210,7 @@ pub fn pull_patch(
         dir: dest_dir,
         files,
         replacement_file,
+        sidecar_files,
         gguf_adapter,
         peft_adapter,
     })

@@ -15,7 +15,7 @@
     "relativePath": { "type": "string", "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$(?![\\s\\S])" },
     "fileName": { "type": "string", "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*$(?![\\s\\S])" },
     "githubHandle": { "type": "string", "pattern": "^[A-Za-z0-9](?:-?[A-Za-z0-9])*$(?![\\s\\S])" },
-    "kind": { "enum": ["replacement", "lora"] },
+    "kind": { "enum": ["replacement", "lora", "sidecar"] },
     "versionStatus": { "enum": ["active", "deprecated", "withdrawn"] },
     "fileFormat": { "enum": ["safetensors", "gguf", "json"] },
 

@@ -1,0 +1,9 @@
+{
+  "contract_version": 1,
+  "matches": [
+    {
+      "base": "Qwen/Qwen4-35B-A3B",
+      "profile": "bf16"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Attribution
+
+- **Sidecar adapter author:** Jason Titus ([`sliderforthewin`](https://huggingface.co/sliderforthewin)), published as [`sliderforthewin/Looped-Qwen4-35B-A3B`](https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B/tree/7b08957d6bf36562a825e3c248285c37f6c361b6) under the MIT License (see [MIT.txt](MIT.txt)). Trainer, `vLLM` Hopper plugin, and evaluation scorecard in [`jasontitus/loopedqwen`](https://github.com/jasontitus/loopedqwen) and [`jasontitus/loopedqwen-next`](https://github.com/jasontitus/loopedqwen-next).
+- **Base models:** [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/849378c8db0d4537b7c6731738147378729d8920) (`bf16`) and [`Qwen/Qwen4-35B-A3B-FP8`](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/tree/4d35041fcd017a5608bd83bb65388757919d029c) (`fp8`), Apache-2.0 (see [APACHE-2.0.txt](APACHE-2.0.txt)).
+- **Index submission:** Submitted by `ivanopcode` (`reluxworks`). No endorsement by Jason Titus or Qwen is implied. All indexed files are safe-format `.safetensors` and `.json` files verified by independent SHA-256 computation; no executable code (`.py`, `.dylib`, `.so`) is indexed.

@@ -72,3 +72,35 @@ test("a GGUF-only base profile does not suggest loading an HF checkpoint", () =>
   v.profile.files = [{ path: "base-q4.gguf", size_bytes: 24, sha256: "c".repeat(64) }];
   assert.deepEqual(runtimeGuide(v).tabs, []);
 });
+test("sidecar adapters emit sidecar runtime tabs and never PEFT or llama.cpp --lora commands", () => {
+  const v = {
+    patch: { kind: "sidecar", slug: "looped-qwen4", base: { address: "Qwen/Qwen4-35B-A3B", model: "Qwen4-35B-A3B" } },
+    profile: { id: "fp8", source: { repo_id: "Qwen/Qwen4-35B-A3B-FP8", revision: "1234" }, files: [{ path: "model-00001-of-00033.safetensors" }] },
+    label: "v1",
+    files: [
+      file("loop_adapter_mlx.safetensors"),
+      file("loop_adapter_mlx.json"),
+      file("ckpt_best_alesha_v3.safetensors"),
+      file("ckpt_best_alesha_v3.json"),
+    ],
+  } as unknown as Version;
+  const guide = runtimeGuide(v);
+  assert.equal(guide.download?.name, "loop_adapter_mlx.safetensors");
+  assert.equal(guide.download?.label, "Sidecar weights");
+  assert.deepEqual(guide.tabs.map(t => t.name), ["sushi", "vLLM (looped)"]);
+  assert.match(guide.tabs[0].command, /^sushi serve .*--loop .*--loop-depth 3/s);
+  assert.match(guide.tabs[1].command, /VLLM_LOOPED_CKPT="\.\/ckpt_best_alesha_v3\.safetensors"/);
+  assert.match(guide.tabs[1].command, /--revision 1234/);
+  assert.ok(!guide.tabs.some(t => /--lora|--enable-lora|PeftModel/.test(t.command)));
+});
+test("unknown sidecar files stay downloadable without fabricating runtime commands", () => {
+  const v = {
+    patch: { kind: "sidecar", slug: "custom-sidecar", base: { address: "org/Model", model: "Model" } },
+    profile: { id: "bf16", source, files: [{ path: "model.safetensors" }] },
+    label: "v1",
+    files: [file("custom_sidecar.safetensors"), file("custom_sidecar.json")],
+  } as unknown as Version;
+  const guide = runtimeGuide(v);
+  assert.equal(guide.download?.name, "custom_sidecar.safetensors");
+  assert.deepEqual(guide.tabs, []);
+});

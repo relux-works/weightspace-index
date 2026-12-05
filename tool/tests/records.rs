@@ -471,3 +471,12 @@ fn models_catalog_controls() {
         expect("modelsIndex", &bad, false);
     }
 }
+
+#[test]
+fn sidecar_kind_schema_control() {
+    let mut patch = example("better-math/patch.json");
+    patch["kind"] = json!("sidecar");
+    expect("patch", &patch, true);
+    patch["kind"] = json!("plugin");
+    expect("patch", &patch, false);
+}

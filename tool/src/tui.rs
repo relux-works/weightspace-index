@@ -210,7 +210,9 @@ impl TuiApp {
         };
         let engine = self.selected_engine();
         let adapter = self.pulled.as_ref().and_then(|p| {
-            if engine.prefers_gguf() {
+            if patch.kind == "sidecar" {
+                Some(p.dir.as_path())
+            } else if engine.prefers_gguf() {
                 p.gguf_adapter.as_deref().or(p.peft_adapter.as_deref())
             } else {
                 p.peft_adapter.as_deref().or(p.gguf_adapter.as_deref())

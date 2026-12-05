@@ -12,6 +12,7 @@ export function downloadUrl(file: FileEntry) {
 
 export function formats(v?: Version): string[] {
   if (!v) return [];
+  if (v.patch.kind === "sidecar") return ["Sidecar"];
   const names = v.files.map(f => f.name);
   const hasLora = v.patch.kind === "lora" || names.some(n => /^(adapter|adapter_model)\.safetensors$|\.gguf$/i.test(n));
   return [...(v.patch.kind === "replacement" ? ["Replacement"] : []), ...(hasLora ? ["LoRA"] : [])];

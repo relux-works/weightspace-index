@@ -69,7 +69,7 @@ Addresses are the identities. Records refer to each other by address; a pinned i
 | File | Contains |
 |---|---|
 | `base.json` | Profiles of the base. Each profile has an ID, its source (`repo_id` and full revision of a Hugging Face model repository), and every file with path, SHA-256 and size. Every distinct file set is its own profile: another quantization, another publisher's file with the same quantization name, or a later upstream revision with changed weights. |
-| `patch.json` | Title, summary, kind (`replacement` or `lora`, see [Patch forms](#patch-forms)), `authors[]`, `submitter`, license, tags, and the status of each version (`active`, `deprecated`, `withdrawn`). |
+| `patch.json` | Title, summary, kind (`replacement`, `lora` or `sidecar`, see [Patch forms](#patch-forms)), `authors[]`, `submitter`, license, tags, and the status of each version (`active`, `deprecated`, `withdrawn`). |
 | `version.json` | One-line changelog, target base profile, and every file with its `name`, locators, SHA-256, size and `role` (`source` or `derived`). A derived file also records `derived_from` (file digests) and the tool name and version that built it. |
 | `run.json` | Profile and version (none for a baseline), protocol and dataset identities, settings, completion state, score (for bench runs, the share of final answers right, with lm-eval's own score, the shares cut at the token limit and finished without an answer, and mean reply tokens beside it), and the outcome and resource files beside it. |
 | `comparisons/<id>.json` | The baseline and patched runs compared, estimand, matched outcomes, uncertainty, or the reason the comparison is refused. |
@@ -110,6 +110,7 @@ the following hold:
 |---|---|---|---|
 | Replacement | `replacement` | One or more `.safetensors` files keyed by the base's own tensor names, in the target profile's dtype. Each changed tensor is either the full new tensor under its own name, or sparse: `<name>#idx` (sorted, unique flat `int64` indices), `<name>#new` and `<name>#old` (values in the tensor's dtype). | Assignment into a copy of the target profile, which is always unquantized. Bit-exact. |
 | LoRA | `lora` | As published: PEFT (`adapter_model.safetensors` and `adapter_config.json`) or a GGUF LoRA. | As the runtime does it: loaded as an adapter, or merged with the runtime's own tool. |
+| Sidecar | `sidecar` | One or more auxiliary `.safetensors` weight files paired with one or more `.json` configuration files that define non-base tensors (such as recurrent-depth loop mixers or runtime hooks) over frozen base weights. Safe formats only: never `.py`, `.dylib`, or `.so`. | Loaded by a runtime that implements the sidecar's declared format (for example `sushi --loop` or a `vLLM` plugin); base weights remain unmodified. |
 
 - **A complete model is never a patch.** A fine-tune or merge publishing every tensor is a base of its own.
 - **`#old` records what the patch replaced.** It lets CI build and check derived files without downloading the base.
@@ -236,6 +237,7 @@ The client tool lists models installed locally, lets the user pick one, then rea
 
 - **Bake a replacement:** only into a copy of a safetensors model whose files match the target profile's digests. The copy is bit-exact.
 - **Add LoRAs:** on any profile, including GGUF quants in Ollama, llama.cpp or LM Studio, use a LoRA: the source, or a derived one. The client installs it for the runtime, or merges it with the runtime's own tool, such as llama.cpp's `llama-export-lora`. The client never quantizes, dequantizes or converts weights itself.
+- **Load a sidecar:** attach the verified `.safetensors` and `.json` sidecar files in a runtime that implements the sidecar's declared format (for example `sushi --loop` or a `vLLM` plugin). Base weights remain unmodified.
 - A patch with no route for the user's profile is shown as unavailable for it.
 
 The client records the base profile, every patch version applied and the index commit next to the result, which also lets it report newer versions later. A `contract_version` the client does not support stops it instead of being guessed. A combination has no index results unless a run for that exact combination exists.

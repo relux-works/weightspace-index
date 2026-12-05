@@ -1,0 +1,83 @@
+{
+  "contract_version": 1,
+  "source": {
+    "url": "https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B/blob/7b08957d6bf36562a825e3c248285c37f6c361b6/README.md",
+    "title": "Looped-Qwen4-35B-A3B v1.0 8-Suite (681-Problem) Paired Scorecard"
+  },
+  "affiliation": "Jason Titus (sliderforthewin)",
+  "conditions": "Author-reported paired evaluation on Qwen/Qwen4-35B-A3B-FP8 (vLLM 0.19.1rc1, symmetric stop-only grading): Looped T=3 (0-LoRA pure recurrence, core L12..27) vs Stock T=1 baseline across 8 suites (681 problems total: 7 wins, 1 tie, 0 regressions; max_tokens=28,672 on coding/math).",
+  "measures": [
+    {
+      "benchmark": "LiveCodeBench v6",
+      "name": "n=60, 28k cap",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 48.33,
+      "patched": 66.67,
+      "better": "higher"
+    },
+    {
+      "benchmark": "LCB Hard",
+      "name": "DSV4.1-33, n=33, 28k cap",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 18.18,
+      "patched": 30.3,
+      "better": "higher"
+    },
+    {
+      "benchmark": "AIME 2024",
+      "name": "n=30, 28k cap",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 86.67,
+      "patched": 93.33,
+      "better": "higher"
+    },
+    {
+      "benchmark": "AIME 2025",
+      "name": "n=30, -13.9% tokens",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 86.67,
+      "patched": 90.0,
+      "better": "higher"
+    },
+    {
+      "benchmark": "BFCL",
+      "name": "Tool Calling, n=120, temp=0",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 90.0,
+      "patched": 93.33,
+      "better": "higher"
+    },
+    {
+      "benchmark": "Agentic State Planner",
+      "name": "n=80",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 97.5,
+      "patched": 98.75,
+      "better": "higher"
+    },
+    {
+      "benchmark": "HumanEval+",
+      "name": "Direct, no-think, n=164",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 77.44,
+      "patched": 78.05,
+      "better": "higher"
+    },
+    {
+      "benchmark": "HumanEvalFix",
+      "name": "Think, n=164",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 98.17,
+      "patched": 98.17,
+      "better": "higher"
+    }
+  ]
+}

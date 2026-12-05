@@ -10,7 +10,7 @@ export interface SubmissionInput {
   slug: string;
   title: string;
   summary: string;
-  kind: "lora" | "replacement";
+  kind: "lora" | "replacement" | "sidecar";
   authorName: string;
   authorUrl?: string;
   submitter: string;
@@ -100,6 +100,8 @@ export function validateSubmission(input: SubmissionInput): string[] {
     errors.push("Primary artifact filename is required.");
   } else if (input.kind === "replacement" && !input.sourceFileName.trim().endsWith(".safetensors")) {
     errors.push("Replacement source must be a .safetensors file.");
+  } else if (input.kind === "sidecar" && !input.sourceFileName.trim().endsWith(".safetensors")) {
+    errors.push("Sidecar primary artifact must be a .safetensors file.");
   } else if (
     input.kind === "lora" &&
     input.sourceFileName.trim() !== "adapter_model.safetensors" &&
@@ -113,12 +115,16 @@ export function validateSubmission(input: SubmissionInput): string[] {
   if (!Number.isInteger(input.sourceSizeBytes) || input.sourceSizeBytes < 1) {
     errors.push("Primary artifact byte size must be a positive integer.");
   }
-  if (input.kind === "lora" && input.sourceFileName.trim() === "adapter_model.safetensors") {
+  if (
+    (input.kind === "lora" && input.sourceFileName.trim() === "adapter_model.safetensors") ||
+    input.kind === "sidecar"
+  ) {
+    const cfgLabel = input.kind === "sidecar" ? "sidecar .json config" : "adapter_config.json";
     if (!SHA_RE.test((input.configSha256 ?? "").trim())) {
-      errors.push("PEFT LoRA submissions require adapter_config.json SHA-256 (64 lowercase hex chars).");
+      errors.push(`Requires companion ${cfgLabel} SHA-256 (64 lowercase hex chars).`);
     }
     if (!Number.isInteger(input.configSizeBytes) || (input.configSizeBytes ?? 0) < 1) {
-      errors.push("PEFT LoRA submissions require adapter_config.json byte size.");
+      errors.push(`Requires companion ${cfgLabel} byte size.`);
     }
   }
   if (input.abliterated) {
@@ -200,9 +206,16 @@ export function buildSubmissionBundle(input: SubmissionInput): SubmissionBundle 
     },
   ];
 
-  if (input.kind === "lora" && input.sourceFileName.trim() === "adapter_model.safetensors") {
+  if (
+    (input.kind === "lora" && input.sourceFileName.trim() === "adapter_model.safetensors") ||
+    input.kind === "sidecar"
+  ) {
+    const cfgName =
+      input.kind === "sidecar"
+        ? input.sourceFileName.trim().replace(/\.safetensors$/i, ".json")
+        : "adapter_config.json";
     versionFiles.push({
-      name: "adapter_config.json",
+      name: cfgName,
       role: "source",
       sha256: (input.configSha256 ?? "").trim(),
       size_bytes: input.configSizeBytes ?? 0,
@@ -212,7 +225,7 @@ export function buildSubmissionBundle(input: SubmissionInput): SubmissionBundle 
           repo_type: "model",
           repo_id: input.sourceRepoId.trim(),
           revision: input.sourceRevision.trim(),
-          path: "adapter_config.json",
+          path: cfgName,
         },
       ],
     });

@@ -1,0 +1,29 @@
+{
+  "contract_version": 1,
+  "title": "Looped-Qwen4-35B-A3B (T=3 pure-recurrence sidecar)",
+  "summary": "22.8 MB pure-recurrence sidecar (0 LoRA weights, 100% frozen Qwen4-35B-A3B base) looping layers 12-27 for T=3 passes: +18.3 pp LiveCodeBench v6, +6.7 pp AIME 2024, +5.7 pp 8-suite macro average with zero regressions.",
+  "kind": "sidecar",
+  "authors": [
+    {
+      "name": "Jason Titus (sliderforthewin)",
+      "url": "https://huggingface.co/sliderforthewin"
+    }
+  ],
+  "submitter": "ivanopcode",
+  "license": "MIT",
+  "tags": [
+    "looped-transformer",
+    "recurrent-depth",
+    "reasoning",
+    "coding",
+    "tool-calling",
+    "sushi",
+    "vllm"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "status": "active"
+    }
+  ]
+}

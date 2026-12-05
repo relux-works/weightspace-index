@@ -6,8 +6,8 @@ import { highlight } from "../../lib/shell.ts";
 import { localRecipe, type RecipeFile } from "../../lib/recipe.ts";
 import { externalLinkAttrs } from "../../lib/links.ts";
 import type { RuntimeTab } from "../../lib/runtime.ts";
-interface Props { tabs: RuntimeTab[]; lora?: RecipeFile | null; replacement?: RecipeFile | null }
-const { tabs, lora, replacement } = Astro.props;
+interface Props { tabs: RuntimeTab[]; lora?: RecipeFile | null; replacement?: RecipeFile | null; kind?: "replacement" | "lora" | "sidecar" }
+const { tabs, lora, replacement, kind } = Astro.props;
 const isBake = (t: RuntimeTab) => t.name === "Weightspace";
 ---
 <div class="setup" data-tabs id="runtime">
@@ -15,7 +15,8 @@ const isBake = (t: RuntimeTab) => t.name === "Weightspace";
     {tabs.map((tab, i) => {
       const bake = isBake(tab);
       const label = bake ? "weightspace" : tab.name;
-      return <button role="tab" type="button" data-label={label} data-format={bake ? "replacement" : "lora"} aria-selected={String(i === 0)}>
+      const format = bake ? "replacement" : (kind === "sidecar" ? "sidecar" : "lora");
+      return <button role="tab" type="button" data-label={label} data-format={format} aria-selected={String(i === 0)}>
         {bake && <WeightspaceMark />}
         {label}
       </button>;

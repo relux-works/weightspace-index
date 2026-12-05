@@ -125,7 +125,11 @@ export function apply(v: Version): ApplyPlan {
     return {
       command: null,
       needsDigests: [],
-      notes: ["A LoRA is loaded or merged by your runtime; the index adds no command of its own. See the runtime notes in docs/workflows.md."],
+      notes: [
+        patch.kind === "sidecar"
+          ? "A sidecar is loaded alongside frozen base weights by a runtime implementing its format; the index adds no bake command of its own."
+          : "A LoRA is loaded or merged by your runtime; the index adds no command of its own. See the runtime notes in docs/workflows.md.",
+      ],
     };
   }
   const sources = v.files.filter((f) => f.role === "source");

@@ -10,6 +10,7 @@ Patch counts include all patch names, regardless of version status.
 | [LiquidAI/LFM3-1.7B](LiquidAI/LFM3-1.7B/README.md) | 3 |
 | [Qwen/Qwen3.5-0.8B](Qwen/Qwen3.5-0.8B/README.md) | 1 |
 | [Qwen/Qwen3.8-27B](Qwen/Qwen3.8-27B/README.md) | 6 |
+| [Qwen/Qwen4-35B-A3B](Qwen/Qwen4-35B-A3B/README.md) | 1 |
 | [openai/gpt-oss-20b](openai/gpt-oss-20b/README.md) | 1 |
 | [thinkingmachines/Inkling-2-Mini](thinkingmachines/Inkling-2-Mini/README.md) | 4 |
 | [webAI-Official/TwIL-8B](webAI-Official/TwIL-8B/README.md) | 3 |

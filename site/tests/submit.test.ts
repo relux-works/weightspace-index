@@ -74,3 +74,21 @@ test("submission rejects malformed digests and revisions", () => {
   const errors = validateSubmission(sample({ baseRevision: "short", sourceSha256: "not-a-sha" }));
   assert.ok(errors.length >= 2);
 });
+
+test("valid sidecar submission generates contract v1 files with companion json config", () => {
+  const bundle = buildSubmissionBundle(
+    sample({
+      kind: "sidecar",
+      slug: "looped-qwen4",
+      sourceFileName: "loop_adapter_mlx.safetensors",
+    }),
+  );
+  assert.deepEqual(bundle.errors, []);
+  const patch = JSON.parse(bundle.files[0].content);
+  assert.equal(patch.kind, "sidecar");
+  const version = JSON.parse(bundle.files[1].content);
+  assert.deepEqual(
+    version.files.map((f: { name: string }) => f.name),
+    ["loop_adapter_mlx.safetensors", "loop_adapter_mlx.json"],
+  );
+});

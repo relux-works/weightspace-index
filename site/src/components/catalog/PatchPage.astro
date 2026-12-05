@@ -67,7 +67,7 @@ const replacement = source && patch.kind === "replacement" ? { href: downloadUrl
         {v && <>
           <section class="flow-section" id="use">
             <h2>Run this patch</h2>
-            {tabs.length > 0 ? <RuntimeTabs tabs={tabs} lora={lora} replacement={replacement} /> : <p class="quiet-row">This release has no documented runtime recipe. <a href="#records">Inspect the release files</a>.</p>}
+            {tabs.length > 0 ? <RuntimeTabs tabs={tabs} lora={lora} replacement={replacement} kind={patch.kind} /> : <p class="quiet-row">This release has no documented runtime recipe. <a href="#records">Inspect the release files</a>.</p>}
           </section>
           <section class="flow-section" id="results">
             <h2>Benchmark results</h2>

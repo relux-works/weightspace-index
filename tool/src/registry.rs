@@ -630,10 +630,21 @@ impl CatalogPatch {
                 .any(|f| f.role == "source" && f.name.ends_with(".safetensors"))
     }
 
+    pub fn has_sidecar(&self) -> bool {
+        self.kind == "sidecar"
+            && self
+                .files
+                .iter()
+                .any(|f| f.role == "source" && f.name.ends_with(".safetensors"))
+    }
+
     pub fn format_badges(&self) -> Vec<&'static str> {
         let mut out = Vec::new();
         if self.has_replacement() {
             out.push("replacement");
+        }
+        if self.has_sidecar() {
+            out.push("sidecar");
         }
         if self.has_peft() {
             out.push("PEFT");

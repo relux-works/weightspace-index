@@ -45,7 +45,7 @@ const communityRegistryCmd = {
       <h1>Add a model or patch</h1>
       <p class="lede">
         Every entry in Weightspace Index is a Git pull request verified by exact base revision, byte size, and SHA-256 digest.
-        Only targeted <strong>replacement patches</strong> and <strong>native LoRA adapters</strong> belong here — full-weight fine-tunes are separate models, not patches.
+        Only targeted <strong>replacement patches</strong>, <strong>native LoRA adapters</strong>, and <strong>architectural sidecars</strong> belong here — full-weight fine-tunes are separate models, not patches.
       </p>
     </header>
 
@@ -107,6 +107,7 @@ const communityRegistryCmd = {
             <select id="f-kind">
               <option value="lora">LoRA adapter (PEFT or GGUF)</option>
               <option value="replacement">Bit-exact replacement (.safetensors)</option>
+              <option value="sidecar">Architectural sidecar (.safetensors + .json)</option>
             </select>
           </div>
           <div class="field span-2">
@@ -278,7 +279,7 @@ const communityRegistryCmd = {
       slug: val("f-slug"),
       title: val("f-title"),
       summary: val("f-summary"),
-      kind: (val("f-kind") as "lora" | "replacement") || "lora",
+      kind: (val("f-kind") as "lora" | "replacement" | "sidecar") || "lora",
       authorName: val("f-author"),
       authorUrl: val("f-author-url") || undefined,
       submitter: val("f-submitter"),

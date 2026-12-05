@@ -1,0 +1,81 @@
+{
+  "contract_version": 1,
+  "changelog": "Initial import of sliderforthewin/Looped-Qwen4-35B-A3B v1.0 (rev 7b08957): 22.8 MB sushi/mlx T=3 sidecar and 104.6 MB canonical vLLM alesha_v3 multi-horizon sidecar.",
+  "target_profile": "fp8",
+  "files": [
+    {
+      "name": "loop_adapter_mlx.safetensors",
+      "role": "source",
+      "sha256": "c589e2b94a15703f52f79410dc7d0029502c104d46b4e9c2e6e691ca350ac8fc",
+      "size_bytes": 23923960,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen4-35B-A3B",
+          "revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+          "path": "loop/loop_adapter_mlx.safetensors"
+        },
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen4-35B-A3B",
+          "revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+          "path": "sushi/default_t3/loop_adapter_mlx.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "loop_adapter_mlx.json",
+      "role": "source",
+      "sha256": "76efb3e8fddd698ce5904e2682551610a589fb63301971b7319c8059ac835f40",
+      "size_bytes": 799,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen4-35B-A3B",
+          "revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+          "path": "loop/loop_adapter_mlx.json"
+        },
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen4-35B-A3B",
+          "revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+          "path": "sushi/default_t3/loop_adapter_mlx.json"
+        }
+      ]
+    },
+    {
+      "name": "ckpt_best_alesha_v3.safetensors",
+      "role": "source",
+      "sha256": "cd1328a223cf9e8b30da5f44c8b051d909de5a1e7e6abf6f1cc3fb963c968494",
+      "size_bytes": 104617112,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen4-35B-A3B",
+          "revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+          "path": "ckpt_best_alesha_v3.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "ckpt_best_alesha_v3.json",
+      "role": "source",
+      "sha256": "c5c8f6f8e7a11d5189907bad32c18eab99f6aa59c918f5f86c9235837a5f1d1f",
+      "size_bytes": 1240,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen4-35B-A3B",
+          "revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+          "path": "ckpt_best_alesha_v3.json"
+        }
+      ]
+    }
+  ]
+}

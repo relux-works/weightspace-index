@@ -86,7 +86,7 @@ pub enum Command {
         /// Also download the pinned base model profile from Hugging Face (no auth).
         #[arg(long = "with-base")]
         with_base: bool,
-        /// Artifact format to pull: `auto`, `peft`, `gguf`, `replacement`, or `all`.
+        /// Artifact format to pull: `auto`, `peft`, `gguf`, `replacement`, `sidecar`, or `all`.
         #[arg(long, default_value = "auto")]
         format: String,
         /// Optional destination directory for pulled patch files.
@@ -940,7 +940,9 @@ fn cmd_run(
         }
     }
 
-    let adapter = if engine.prefers_gguf() {
+    let adapter = if patch.kind == "sidecar" {
+        Some(pulled.dir.as_path())
+    } else if engine.prefers_gguf() {
         pulled
             .gguf_adapter
             .as_deref()

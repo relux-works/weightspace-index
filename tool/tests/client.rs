@@ -507,3 +507,100 @@ fn pull_index_hosted_replacement_verifies_sha256_and_wsp_cli_works() {
     let eng_json: serde_json::Value = serde_json::from_slice(&engines.stdout).unwrap();
     assert_eq!(eng_json.as_array().unwrap().len(), 8);
 }
+
+#[test]
+fn sidecar_patch_selection_badges_and_launch_plan() {
+    use std::path::PathBuf;
+    use weightspace_tools::download::select_artifacts;
+    use weightspace_tools::registry::{CatalogPatch, PatchArtifact};
+
+    let sidecar = CatalogPatch {
+        registry: "local".into(),
+        registry_root: PathBuf::from("/tmp/reg"),
+        registry_kind: RegistryKind::Local,
+        registry_url: "/tmp/reg".into(),
+        registry_pin: None,
+        base: "Qwen/Qwen4-35B-A3B".into(),
+        slug: "sliderforthewin-looped-qwen4-35b-a3b".into(),
+        title: "Looped-Qwen4-35B-A3B".into(),
+        summary: "Pure-recurrence sidecar.".into(),
+        kind: "sidecar".into(),
+        license: "MIT".into(),
+        tags: vec!["looped-transformer".into()],
+        version: 1,
+        target_profile: "fp8".into(),
+        changelog: "Initial import.".into(),
+        files: vec![
+            PatchArtifact {
+                name: "loop_adapter_mlx.safetensors".into(),
+                role: "source".into(),
+                sha256: "a".repeat(64),
+                size_bytes: 100,
+                locators: vec![],
+            },
+            PatchArtifact {
+                name: "loop_adapter_mlx.json".into(),
+                role: "source".into(),
+                sha256: "b".repeat(64),
+                size_bytes: 50,
+                locators: vec![],
+            },
+            PatchArtifact {
+                name: "ckpt_best_alesha_v3.safetensors".into(),
+                role: "source".into(),
+                sha256: "c".repeat(64),
+                size_bytes: 200,
+                locators: vec![],
+            },
+            PatchArtifact {
+                name: "ckpt_best_alesha_v3.json".into(),
+                role: "source".into(),
+                sha256: "d".repeat(64),
+                size_bytes: 60,
+                locators: vec![],
+            },
+        ],
+        added_unix: 0,
+        highlight: None,
+    };
+
+    assert!(sidecar.has_sidecar());
+    assert!(!sidecar.has_peft());
+    assert!(!sidecar.has_gguf());
+    assert!(!sidecar.has_replacement());
+    assert_eq!(sidecar.format_badges(), vec!["sidecar"]);
+    assert_eq!(PullFormat::parse("sidecar").unwrap(), PullFormat::Sidecar);
+
+    let selected = select_artifacts(&sidecar, PullFormat::Auto, true);
+    assert_eq!(selected.len(), 4);
+
+    let llama_plan = plan_launch(
+        EngineKind::LlamaCpp,
+        &sidecar,
+        Some(Path::new("/models/qwen4-cooler")),
+        None,
+        Some(Path::new("/patches/looped")),
+    );
+    assert!(!llama_plan.display_command.contains("--lora"));
+    assert!(llama_plan.display_command.contains("sushi serve"));
+    assert!(
+        llama_plan
+            .display_command
+            .contains("--loop /patches/looped")
+    );
+
+    let vllm_plan = plan_launch(
+        EngineKind::Vllm,
+        &sidecar,
+        Some(Path::new("/models/qwen4-fp8")),
+        None,
+        Some(Path::new("/patches/looped")),
+    );
+    assert!(!vllm_plan.display_command.contains("--enable-lora"));
+    assert!(vllm_plan.display_command.contains("VLLM_LOOPED_CKPT="));
+    assert!(
+        vllm_plan
+            .display_command
+            .contains("ckpt_best_alesha_v3.safetensors")
+    );
+}

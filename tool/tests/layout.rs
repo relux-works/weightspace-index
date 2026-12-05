@@ -9,7 +9,7 @@ use std::path::Path;
 use common::*;
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use weightspace_tools::layout::{check_hygiene, check_lookups, check_models};
+use weightspace_tools::layout::{check_hygiene, check_lookups, check_models, check_sources};
 
 #[test]
 fn example_tree() {
@@ -324,4 +324,48 @@ fn models_catalog_layout_controls() {
     let errors = check_models(records(), &root);
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert!(errors[0].contains("only namespace folders"));
+}
+
+#[test]
+fn sidecar_source_controls() {
+    assert!(
+        check_sources(
+            "sidecar",
+            &[
+                "loop_adapter_mlx.safetensors".into(),
+                "loop_adapter_mlx.json".into(),
+            ]
+        )
+        .is_ok()
+    );
+    assert!(
+        check_sources(
+            "sidecar",
+            &[
+                "loop_adapter_mlx.safetensors".into(),
+                "loop_adapter_mlx.json".into(),
+                "ckpt_best_alesha_v3.safetensors".into(),
+                "ckpt_best_alesha_v3.json".into(),
+            ]
+        )
+        .is_ok()
+    );
+    for bad in [
+        vec![],
+        vec!["loop_adapter_mlx.safetensors".into()],
+        vec!["loop_adapter_mlx.json".into()],
+        vec![
+            "loop_adapter_mlx.safetensors".into(),
+            "loop_adapter_mlx.json".into(),
+            "liblooped.dylib".into(),
+        ],
+        vec![
+            "loop_adapter_mlx.safetensors".into(),
+            "loop_adapter_mlx.json".into(),
+            "plugin.py".into(),
+        ],
+        vec!["sidecar.gguf".into(), "sidecar.json".into()],
+    ] {
+        assert!(check_sources("sidecar", &bad).is_err(), "{bad:?}");
+    }
 }

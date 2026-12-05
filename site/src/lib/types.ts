@@ -164,7 +164,7 @@ export interface Patch {
   url: string;
   title: string;
   summary: string;
-  kind: "replacement" | "lora";
+  kind: "replacement" | "lora" | "sidecar";
   authors: { name: string; url?: string }[];
   submitter: string;
   license: string;

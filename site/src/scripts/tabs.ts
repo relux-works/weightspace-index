@@ -39,7 +39,7 @@ export function enhanceTabs(root: ParentNode = document) {
       trigger.addEventListener("click", () => {
         const target = trigger.dataset.tabSelect;
         const selected = tabs.findIndex(t => t.getAttribute("aria-selected") === "true");
-        const i = target === "lora" && tabs[selected]?.dataset.format === "lora" ? selected
+        const i = (target === "lora" || target === "sidecar") && tabs[selected]?.dataset.format === target ? selected
           : tabs.findIndex(t => t.dataset.label === target || t.dataset.format === target);
         if (i < 0) return;
         select(i);

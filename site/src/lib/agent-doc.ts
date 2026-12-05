@@ -103,7 +103,7 @@ export function renderLlmsTxt(index: Index): string {
   const lines: string[] = [
     "# Weightspace Index",
     "",
-    "> Open catalog of verified weight patches (bit-exact replacements and native LoRA adapters) for open-weight AI models, pinned by exact base checkpoint revision, byte size, and SHA-256 digest.",
+    "> Open catalog of verified weight patches (bit-exact replacements, native LoRA adapters, and architectural sidecars) for open-weight AI models, pinned by exact base checkpoint revision, byte size, and SHA-256 digest.",
     "",
     `- Snapshot commit: \`${index.githubRepo}@${index.commit}\` (contract v1)`,
     `- Catalog size: ${index.bases.length} base model(s), ${totalPatches} patch(es)`,
@@ -134,7 +134,7 @@ export function renderLlmsTxt(index: Index): string {
   lines.push("");
   lines.push("## Policy & Trust Boundaries");
   lines.push("");
-  lines.push("- Only weight patches (sparse/targeted replacements) and native LoRA adapters are indexed — never full-weight fine-tunes.");
+  lines.push("- Only weight patches (sparse/targeted replacements), native LoRA adapters, and architectural sidecars are indexed — never full-weight fine-tunes or executable code.");
   lines.push("- The default Relux Works registry excludes abliterated/uncensored patches; third-party/community registries can be added in `wsp` with zero authentication.");
   lines.push("- Reported author claims never transfer between formats (replacement <-> derived LoRA) and are strictly separated from Measured runs.");
   lines.push("");
@@ -156,6 +156,7 @@ export function renderAgentMarkdown(index: Index): string {
     "",
     "1. **Bit-exact replacement patches (`kind: \"replacement\"`)** — bake targeted weight changes once into a copy of an unquantized checkpoint via `weightspace apply`. Zero runtime overhead; exact bit-for-bit match.",
     "2. **Native LoRA adapters (`kind: \"lora\"`)** — attach dynamically in `llama.cpp`, `vLLM`, or `Transformers/PEFT` (including quantized GGUF bases), and stack multiple adapters at runtime.",
+    "3. **Architectural sidecars (`kind: \"sidecar\"`)** — attach non-base `.safetensors` + `.json` weights (such as recurrent-depth loop mixers) in runtimes implementing that sidecar format (for example `sushi --loop` or a `vLLM` plugin) while leaving base weights 100% frozen.",
     "",
     "Every entry is pinned to an exact upstream base `repo_id`, 40-character Git/HF `revision`, byte size, and `sha256` digest. Author-reported benchmarks (**Reported**) are never mixed with independent reproductions (**Measured**).",
     "",
@@ -239,7 +240,7 @@ export function renderAgentMarkdown(index: Index): string {
   lines.push("## Submitting a New Patch or Model");
   lines.push("");
   lines.push(`1. Every submission is a Git pull request adding authored records under \`models/<ns>/<model>/<patch-slug>/\` (see ${index.docsAt("CONTRIBUTING.md")}).`);
-  lines.push("2. Only targeted weight patches (`replacement`) and native LoRA adapters (`lora`) are accepted — full-weight fine-tunes are out of scope.");
+  lines.push("2. Only targeted weight patches (`replacement`), native LoRA adapters (`lora`), and safe-format architectural sidecars (`sidecar`, `.safetensors` + `.json` only) are accepted — full-weight fine-tunes and executable code are out of scope.");
   lines.push("3. **Abliterated / uncensored patches:** The official Relux Works index does not host abliterated patches. Publish them in a third-party/community index repository (any Git host) using the exact same contract v1 layout, and connect that registry via `registries.toml`.");
   lines.push("4. Before opening a PR, run from `tool/`:");
   lines.push("");

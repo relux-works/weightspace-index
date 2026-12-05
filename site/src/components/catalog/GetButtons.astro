@@ -9,8 +9,16 @@ const { version: v, compact = false } = Astro.props;
 const guide = runtimeGuide(v);
 const lora = guide.download;
 const sources = v.patch.kind === "replacement" ? v.files.filter(f => f.role === "source") : [];
+const isSidecar = v.patch.kind === "sidecar";
 const items = [
-  ...(lora ? [{ label: "LoRA adapter", hint: guide.tabs.length ? `Load at runtime · ${lora.label}` : lora.label, href: lora.href, filename: lora.name, size: lora.sizeBytes, tab: "lora" }] : []),
+  ...(lora ? [{
+    label: isSidecar ? "Sidecar adapter" : "LoRA adapter",
+    hint: guide.tabs.length ? `${isSidecar ? "Load in sidecar runtime" : "Load at runtime"} · ${lora.label}` : lora.label,
+    href: lora.href,
+    filename: lora.name,
+    size: lora.sizeBytes,
+    tab: isSidecar ? "sidecar" : "lora",
+  }] : []),
   ...sources.map(f => ({ label: sources.length === 1 ? "Direct replacement" : f.name, hint: "Bake into a model copy", href: downloadUrl(f), filename: f.name, size: f.size_bytes, tab: "weightspace" })),
 ];
 ---

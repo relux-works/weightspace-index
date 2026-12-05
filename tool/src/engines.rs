@@ -746,6 +746,85 @@ pub fn plan_launch(
         ));
     }
 
+    if patch.kind == "sidecar" {
+        let sidecar_dir = adapter_path
+            .and_then(|p| if p.is_file() { p.parent() } else { Some(p) })
+            .map(|p| p.display().to_string())
+            .or_else(|| adapter_str.clone())
+            .unwrap_or_else(|| "<sidecar-dir>".to_owned());
+        let has_sushi = patch
+            .files
+            .iter()
+            .any(|f| f.name == "loop_adapter_mlx.safetensors");
+        let vllm_ckpt = patch
+            .files
+            .iter()
+            .find(|f| f.name == "ckpt_best_alesha_v3.safetensors");
+
+        notes.push(format!(
+            "This patch is an architectural sidecar (kind: sidecar), not a PEFT or GGUF LoRA; base weights remain frozen and sidecar files live at: {sidecar_dir}"
+        ));
+        if has_sushi {
+            notes.push(format!(
+                "Apple Silicon (sushi v1.9.1+): sushi serve --model <cooler-pack> --loop {sidecar_dir} --loop-depth 3"
+            ));
+        }
+
+        let (executable, args, display_command) = if engine == EngineKind::Vllm
+            && let Some(ckpt) = vllm_ckpt
+        {
+            let exe = status
+                .binary_path
+                .clone()
+                .or_else(|| Some(PathBuf::from("vllm")));
+            let ckpt_ref = format!("{sidecar_dir}/{}", ckpt.name);
+            let a = vec![
+                "serve".into(),
+                base_str.clone(),
+                "--trust-remote-code".into(),
+                "--dtype".into(),
+                "bfloat16".into(),
+            ];
+            notes.push(
+                "Requires the vllm_looped_qwen38 plugin (https://github.com/jasontitus/loopedqwen) and VLLM_LOOPED_CKPT / VLLM_LOOPED_NUM_PASSES=3; see the patch card for exact flags."
+                    .into(),
+            );
+            let cmd = format!(
+                "VLLM_LOOPED_CKPT={ckpt_ref:?} VLLM_LOOPED_NUM_PASSES=3 {}",
+                format_cmd("vllm", &a)
+            );
+            (exe, a, cmd)
+        } else if has_sushi {
+            let a = vec![
+                "serve".into(),
+                "--model".into(),
+                base_str.clone(),
+                "--loop".into(),
+                sidecar_dir.clone(),
+                "--loop-depth".into(),
+                "3".into(),
+            ];
+            let cmd = format_cmd("sushi", &a);
+            (find_in_path("sushi"), a, cmd)
+        } else {
+            let cmd = format!("# Load sidecar files from {sidecar_dir} with a compatible runtime");
+            (None, Vec::new(), cmd)
+        };
+
+        return LaunchPlan {
+            engine,
+            engine_installed: status.installed,
+            install_hint: engine.install_hint().to_owned(),
+            executable,
+            args,
+            display_command,
+            base_path: base_path.map(Path::to_path_buf),
+            patched_model_path: patched_model_path.map(Path::to_path_buf),
+            adapter_path: adapter_path.map(Path::to_path_buf),
+            notes,
+        };
+    }
+
     let (executable, args, display_command) = match engine {
         EngineKind::LlamaCpp => {
             let exe = status

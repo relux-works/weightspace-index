@@ -162,18 +162,23 @@ pub fn check_sources(kind: &str, sources: &[String]) -> Result<(), String> {
             if sources.is_empty() {
                 return Err("no source file".into());
             }
-            if let Some(s) = sources
-                .iter()
-                .find(|s| !s.ends_with(".safetensors") && !s.ends_with(".json"))
-            {
-                return Err(format!("sidecar source {s} must be .safetensors or .json"));
-            }
-            let has_weights = sources.iter().any(|s| s.ends_with(".safetensors"));
-            let has_config = sources.iter().any(|s| s.ends_with(".json"));
-            if !has_weights || !has_config {
-                return Err(format!(
-                    "sidecar sources must include at least one .safetensors and one .json config; got {sources:?}"
-                ));
+            let gguf = sources.len() == 1 && sources[0].ends_with(".gguf");
+            if !gguf {
+                if let Some(s) = sources
+                    .iter()
+                    .find(|s| !s.ends_with(".safetensors") && !s.ends_with(".json"))
+                {
+                    return Err(format!(
+                        "sidecar source {s} must be .safetensors or .json (or a single standalone .gguf)"
+                    ));
+                }
+                let has_weights = sources.iter().any(|s| s.ends_with(".safetensors"));
+                let has_config = sources.iter().any(|s| s.ends_with(".json"));
+                if !has_weights || !has_config {
+                    return Err(format!(
+                        "sidecar sources must include at least one .safetensors and one .json config, or one standalone .gguf; got {sources:?}"
+                    ));
+                }
             }
         }
         other => return Err(format!("unknown kind {other}")),

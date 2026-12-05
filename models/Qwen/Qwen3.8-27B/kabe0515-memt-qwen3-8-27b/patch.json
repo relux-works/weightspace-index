@@ -1,0 +1,27 @@
+{
+  "contract_version": 1,
+  "title": "MemT v2 — Persistent Episodic Memory Sidecar",
+  "summary": "160 MB dynamic memory-block sidecar (41.7M params, 100% frozen Qwen3.8-27B base) that commits facts into a portable 16.8 MB state file across server restarts (81.5% held-out dev-200 recall). Requires kabedayo/llama.cpp-memt fork — not stock llama.cpp.",
+  "kind": "sidecar",
+  "authors": [
+    {
+      "name": "kabe0515",
+      "url": "https://huggingface.co/kabe0515"
+    }
+  ],
+  "submitter": "ivanopcode",
+  "license": "Apache-2.0",
+  "tags": [
+    "memory",
+    "memt",
+    "episodic-memory",
+    "fast-weights",
+    "llama-cpp-memt"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "status": "active"
+    }
+  ]
+}

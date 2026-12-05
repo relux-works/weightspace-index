@@ -350,6 +350,7 @@ fn sidecar_source_controls() {
         )
         .is_ok()
     );
+    assert!(check_sources("sidecar", &["memt-qwen4-35b-listft-step1450.gguf".into()]).is_ok());
     for bad in [
         vec![],
         vec!["loop_adapter_mlx.safetensors".into()],
@@ -365,6 +366,7 @@ fn sidecar_source_controls() {
             "plugin.py".into(),
         ],
         vec!["sidecar.gguf".into(), "sidecar.json".into()],
+        vec!["llama-memt-ubuntu-cuda.zip".into()],
     ] {
         assert!(check_sources("sidecar", &bad).is_err(), "{bad:?}");
     }

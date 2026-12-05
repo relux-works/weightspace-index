@@ -1,0 +1,33 @@
+{
+  "contract_version": 1,
+  "title": "Looped-Qwen3.8-Flash-Next (Unified Merged T=2 sidecar)",
+  "summary": "Unified merged recurrent-depth sidecar (131.8 MB MLX / 268 MB vLLM, 100% frozen Qwen3.8-Flash-Next base) looping layers L16-31 (T=2): +23.3 pp AIME 2025, +22.5 pp LiveCodeBench v6, +12.0 pp GPQA-Diamond with 31-38% fewer tokens. Requires loopedqwen-next MLX or vLLM 0.34+ / Strata plugin — not stock llama.cpp.",
+  "kind": "sidecar",
+  "authors": [
+    {
+      "name": "Jason Titus (sliderforthewin)",
+      "url": "https://huggingface.co/sliderforthewin"
+    },
+    {
+      "name": "Alexey (alesha-pro)",
+      "url": "https://huggingface.co/alesha-pro"
+    }
+  ],
+  "submitter": "ivanopcode",
+  "license": "MIT",
+  "tags": [
+    "looped-transformer",
+    "recurrent-depth",
+    "reasoning",
+    "coding",
+    "math",
+    "vllm",
+    "mlx"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "status": "active"
+    }
+  ]
+}

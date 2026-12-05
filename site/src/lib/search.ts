@@ -4,6 +4,7 @@
 import { formats, sourceLabels } from "./catalog.ts";
 import { fmt, groupEvidence, pending, results } from "./insight.ts";
 import { allVersions, type Index } from "./index.ts";
+import { runtimeGuide } from "./runtime.ts";
 import type { Version } from "./types.ts";
 
 export interface SearchEntry {
@@ -14,6 +15,7 @@ export interface SearchEntry {
   title: string;
   summary: string;
   formats: string[];
+  runtimeRequirement?: string;
   tags: string[];
   license: string;
   authors: string[];
@@ -133,8 +135,10 @@ export function hiddenFields(v: Version): SearchEntry["hidden"] {
 export function searchEntries(index: Index): SearchEntry[] {
   return allVersions(index).map((v) => {
     const results = resultLines(v);
+    const req = runtimeGuide(v).requirement;
+    const runtimeRequirement = req?.customRuntime ? req.badge : undefined;
     const shown = [
-      v.patch.title, v.patch.summary, v.label, v.status === "active" ? "" : v.status, v.patch.base.address, v.profile.id, ...formats(v), v.patch.license,
+      v.patch.title, v.patch.summary, v.label, v.status === "active" ? "" : v.status, v.patch.base.address, v.profile.id, ...formats(v), runtimeRequirement ?? "", v.patch.license,
       ...v.patch.tags, ...results.flatMap((r) => [r.source, r.text, r.value ?? ""]),
     ].join(" ").toLowerCase();
     return {
@@ -145,6 +149,7 @@ export function searchEntries(index: Index): SearchEntry[] {
       title: v.patch.title,
       summary: v.patch.summary,
       formats: formats(v),
+      ...(runtimeRequirement ? { runtimeRequirement } : {}),
       tags: v.patch.tags,
       license: v.patch.license,
       authors: v.patch.authors.map((a) => a.name),

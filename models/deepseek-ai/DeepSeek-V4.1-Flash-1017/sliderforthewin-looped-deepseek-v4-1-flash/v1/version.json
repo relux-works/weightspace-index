@@ -1,0 +1,97 @@
+{
+  "contract_version": 1,
+  "changelog": "Initial import of sliderforthewin/Looped-DeepSeek-V4.1-Flash v4.1 Open-Channel root checkpoint (rev d5e365f): entry, core, coda, and loop.json (126 MiB total).",
+  "target_profile": "mxfp4",
+  "files": [
+    {
+      "name": "entry.safetensors",
+      "role": "source",
+      "sha256": "43b2cfce02f110b6c94ccb67b1bae4610973c45cc4c176c4ae0c6c627c8df251",
+      "size_bytes": 16056988,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-DeepSeek-V4.1-Flash",
+          "revision": "d5e365f06811171207f852a415678db3db4d2b28",
+          "path": "entry.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "loop.json",
+      "role": "source",
+      "sha256": "da3aa4ecf279c940e480c6846aea4a4f15980bb702979df7b128fc5cf6ea618e",
+      "size_bytes": 1615,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-DeepSeek-V4.1-Flash",
+          "revision": "d5e365f06811171207f852a415678db3db4d2b28",
+          "path": "loop.json"
+        }
+      ]
+    },
+    {
+      "name": "core_adapter.safetensors",
+      "role": "source",
+      "sha256": "c9e819bbc5da53267afc221b971edd38e34d9fa1f6a49cbbb48f27ea54c1facd",
+      "size_bytes": 94214156,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-DeepSeek-V4.1-Flash",
+          "revision": "d5e365f06811171207f852a415678db3db4d2b28",
+          "path": "core/adapter.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "core_adapter_config.json",
+      "role": "source",
+      "sha256": "3f93602afe80b6b6f948a6e493ff34f04e9997b41062c69e5538ea2dfbe34359",
+      "size_bytes": 995,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-DeepSeek-V4.1-Flash",
+          "revision": "d5e365f06811171207f852a415678db3db4d2b28",
+          "path": "core/adapter_config.json"
+        }
+      ]
+    },
+    {
+      "name": "coda_adapter.safetensors",
+      "role": "source",
+      "sha256": "83e16cf07321d0af1a066a51c054f05f4cdd4d52ac6a8dcf9422a08eb7227cd2",
+      "size_bytes": 15702312,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-DeepSeek-V4.1-Flash",
+          "revision": "d5e365f06811171207f852a415678db3db4d2b28",
+          "path": "coda/adapter.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "coda_adapter_config.json",
+      "role": "source",
+      "sha256": "6909c54587d3fbffa402dc0b08f12dedb1f48de34a2b7e2d7e7ac6b586275f5a",
+      "size_bytes": 915,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-DeepSeek-V4.1-Flash",
+          "revision": "d5e365f06811171207f852a415678db3db4d2b28",
+          "path": "coda/adapter_config.json"
+        }
+      ]
+    }
+  ]
+}

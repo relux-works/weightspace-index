@@ -639,7 +639,11 @@ fn cmd_search(
         return Ok(());
     }
     for p in matches {
-        let formats = p.format_badges().join("+");
+        let formats = if p.runtime_requirement().is_some() {
+            format!("{}*", p.format_badges().join("+"))
+        } else {
+            p.format_badges().join("+")
+        };
         println!(
             "{:<48}  {:<11}  {:<12}  [{}]  {}",
             p.address(),
@@ -670,6 +674,9 @@ fn cmd_info(address: &str, registry: Option<&str>, json: bool) -> Result<(), Too
         patch.kind,
         patch.format_badges().join(", ")
     );
+    if let Some(req) = patch.runtime_requirement() {
+        println!("Runtime:   WARNING: {req}");
+    }
     println!("Registry:  {}", patch.registry);
     println!("License:   {}", patch.license);
     println!("Profile:   {}", patch.target_profile);
@@ -986,6 +993,15 @@ fn print_launch_plan(plan: &LaunchPlan) {
 }
 
 fn execute_or_print_plan(plan: &LaunchPlan) -> Result<(), ToolError> {
+    if plan.requires_custom_runtime && plan.executable.is_none() {
+        if let Some(ref warn) = plan.runtime_warning {
+            eprintln!("⚠ Custom runtime required (not compatible with stock llama.cpp / Ollama):");
+            eprintln!("  {warn}");
+            eprintln!("  Install / docs: {}\n", plan.install_hint);
+        }
+        print_launch_plan(plan);
+        return Ok(());
+    }
     if !plan.engine_installed {
         eprintln!(
             "{} was not found in PATH. Install it via:\n  {}\n",

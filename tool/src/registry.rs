@@ -632,10 +632,52 @@ impl CatalogPatch {
 
     pub fn has_sidecar(&self) -> bool {
         self.kind == "sidecar"
-            && self
-                .files
-                .iter()
-                .any(|f| f.role == "source" && f.name.ends_with(".safetensors"))
+            && self.files.iter().any(|f| {
+                f.name.ends_with(".safetensors") || f.name.to_ascii_lowercase().ends_with(".gguf")
+            })
+    }
+
+    /// Returns a clear warning when this patch requires a specialized runtime
+    /// (fork or plugin) rather than stock llama.cpp / Ollama / plain PEFT.
+    pub fn runtime_requirement(&self) -> Option<&'static str> {
+        if self.kind != "sidecar" {
+            return None;
+        }
+        let has = |name: &str| self.files.iter().any(|f| f.name == name);
+        let has_prefix = |pfx: &str| self.files.iter().any(|f| f.name.starts_with(pfx));
+        if has_prefix("memt-qwen4-") {
+            return Some(
+                "Requires llama.cpp-qwen4-memt (Linux x86_64 + NVIDIA CUDA only) — NOT stock llama.cpp, Ollama, macOS, or Windows",
+            );
+        }
+        if has("memt.gguf") || has("memtv2.safetensors") {
+            return Some(
+                "Requires kabedayo/llama.cpp-memt fork (--memt) — stock llama.cpp loads the base without activating memory",
+            );
+        }
+        if has("entry.safetensors") && has("loop.json") {
+            return Some(
+                "Requires beamivalice/sushi (--loop) or vLLM + dsv41_loop plugin — NOT stock llama.cpp, Ollama, or --enable-lora",
+            );
+        }
+        if has("loop_adapter_mlx.safetensors") && has("ckpt_best_alesha_v3.safetensors") {
+            return Some(
+                "Requires beamivalice/sushi v1.9.1+ (--loop) or vLLM + vllm_looped_qwen38 plugin — NOT stock llama.cpp, Ollama, or --enable-lora",
+            );
+        }
+        if has("loop_adapter_mlx.safetensors") && has("ckpt_final.safetensors") {
+            return Some(
+                "Requires jasontitus/loopedqwen-next (MLX) or vLLM 0.34+ / Strata plugin — NOT stock llama.cpp, Ollama, or --enable-lora",
+            );
+        }
+        if has("ckpt_200.safetensors") || has("ckpt_final.safetensors") {
+            return Some(
+                "Requires vLLM + vllm_looped_qwen38 plugin or mlx-serve plugin — NOT stock llama.cpp, Ollama, or --enable-lora",
+            );
+        }
+        Some(
+            "Requires a specialized sidecar runtime — NOT compatible with stock llama.cpp --lora, Ollama, or plain PEFT",
+        )
     }
 
     pub fn format_badges(&self) -> Vec<&'static str> {
@@ -645,6 +687,7 @@ impl CatalogPatch {
         }
         if self.has_sidecar() {
             out.push("sidecar");
+            return out;
         }
         if self.has_peft() {
             out.push("PEFT");

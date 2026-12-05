@@ -1,0 +1,29 @@
+{
+  "contract_version": 1,
+  "title": "Looped-DeepSeek-V4.1-Flash (v4.1 Open-Channel sidecar)",
+  "summary": "126 MiB recurrent-depth sidecar (~33M params, 0.006% of 552B, 100% frozen DeepSeek-V4.1-Flash-1017 base) looping layers L24-35 (T=3 + LoopCD): 84.9% LiveCodeBench v6 @ 32k (+5.7 pp), 90.6% @ 64k (-37.4% median tokens), 90.0% on disjoint hard20 (+10.0 pp). Requires beamivalice/sushi or vLLM + dsv41_loop plugin — not stock llama.cpp.",
+  "kind": "sidecar",
+  "authors": [
+    {
+      "name": "Jason Titus (sliderforthewin)",
+      "url": "https://huggingface.co/sliderforthewin"
+    }
+  ],
+  "submitter": "ivanopcode",
+  "license": "MIT",
+  "tags": [
+    "looped-transformer",
+    "recurrent-depth",
+    "coding",
+    "loopcd",
+    "sushi",
+    "vllm",
+    "deepseek"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "status": "active"
+    }
+  ]
+}

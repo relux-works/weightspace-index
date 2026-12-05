@@ -51,7 +51,7 @@ const replacement = source && patch.kind === "replacement" ? { href: downloadUrl
         <h1>{name}</h1>
         <p class="release-goal">{patch.summary.replace(/^SYNTHETIC EXAMPLE:\s*/i, "")}</p>
         <p class="credit">By {patch.authors.map((a,i) => <>{i > 0 && ", "}{a.url ? <a href={a.url} {...externalLinkAttrs(a.url)}>{a.name}</a> : a.name}</>)} · {patch.license}{v && <> · {v.label}</>}</p>
-        {v && <p class="release-target">Base <a href={base.url}>{base.address}</a> · {v.profile.id.toUpperCase()} <a href={`https://huggingface.co/${v.profile.source.repo_id}/tree/${v.profile.source.revision}`} {...NEW_TAB}><code>@{v.profile.source.revision.slice(0,7)}</code></a></p>}
+        {v && <p class="release-target">Base <a href={base.url}>{base.address}</a> · {v.profile.id.toUpperCase()} <a href={`https://huggingface.co/${v.profile.source.repo_id}/tree/${v.profile.source.revision}`} {...NEW_TAB}><code>@{v.profile.source.revision.slice(0,7)}</code></a>{guide?.requirement?.customRuntime && <> · <span class="badge warn">{guide.requirement.badge}</span></>}</p>}
         {v && v.status !== "active" && <p class="note warn">This release is {v.status}. {latest && <a href={patch.url}>View the current release</a>}</p>}
       </div>
       {v ? <section class="release-files" aria-label="Release downloads"><h2>Download files</h2>
@@ -67,6 +67,16 @@ const replacement = source && patch.kind === "replacement" ? { href: downloadUrl
         {v && <>
           <section class="flow-section" id="use">
             <h2>Run this patch</h2>
+            {guide?.requirement?.customRuntime && (
+              <aside class="runtime-warning" role="note" aria-label="Runtime compatibility notice">
+                <p class="runtime-warning-title"><span class="badge warn">Specialized runtime required</span> Not compatible with stock <code>llama.cpp</code>, Ollama, or plain PEFT</p>
+                <p class="runtime-warning-body">{guide.requirement.summary}</p>
+                <dl class="runtime-compat">
+                  <div><dt>Works with</dt><dd>{guide.requirement.supported.join(" · ")}</dd></div>
+                  <div><dt>Does not work with</dt><dd>{guide.requirement.unsupported.join(" · ")}</dd></div>
+                </dl>
+              </aside>
+            )}
             {tabs.length > 0 ? <RuntimeTabs tabs={tabs} lora={lora} replacement={replacement} kind={patch.kind} /> : <p class="quiet-row">This release has no documented runtime recipe. <a href="#records">Inspect the release files</a>.</p>}
           </section>
           <section class="flow-section" id="results">
@@ -82,3 +92,50 @@ const replacement = source && patch.kind === "replacement" ? { href: downloadUrl
     </div>
   </div>
 </Page>
+<style>
+  .runtime-warning {
+    margin: 0 0 var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
+    border-left: 3px solid var(--color-warning);
+    border-radius: var(--radius-surface);
+    background: color-mix(in srgb, var(--color-warning) 7%, var(--color-surface));
+    display: grid;
+    gap: var(--space-2);
+  }
+  .runtime-warning-title {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  .runtime-warning-body {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .runtime-compat {
+    margin: var(--space-1) 0 0;
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+  }
+  .runtime-compat div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+  }
+  .runtime-compat dt {
+    font-weight: 600;
+    color: var(--color-text);
+    min-width: 8.5rem;
+  }
+  .runtime-compat dd {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+</style>

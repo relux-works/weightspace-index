@@ -1,0 +1,22 @@
+{
+  "contract_version": 1,
+  "changelog": "Initial import of kabe0515/memt-Qwen4-35b-a3b (rev 9f4d622): 20.1 MiB list-ft step-01450 GGUF sidecar.",
+  "target_profile": "bf16",
+  "files": [
+    {
+      "name": "memt-qwen4-35b-listft-step1450.gguf",
+      "role": "source",
+      "sha256": "f0d0eb1aa63c7523ed9c86166b1eff4d43f11c98103f6ab124f0b18ef1b37b90",
+      "size_bytes": 21087328,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "kabe0515/memt-Qwen4-35b-a3b",
+          "revision": "9f4d622049b80cfc59ec42b59568293625abda4d",
+          "path": "memt-qwen4-35b-listft-step1450.gguf"
+        }
+      ]
+    }
+  ]
+}

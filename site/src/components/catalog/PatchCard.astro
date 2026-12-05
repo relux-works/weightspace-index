@@ -2,18 +2,21 @@
 import Arrow from "../Arrow.astro";
 import type { Patch } from "../../lib/types.ts";
 import { activeVersion, discoveryText, formats } from "../../lib/catalog.ts";
+import { runtimeGuide } from "../../lib/runtime.ts";
 import GetButtons from "./GetButtons.astro";
 import PatchEvidence from "./PatchEvidence.astro";
 interface Props { patch: Patch }
 const { patch } = Astro.props;
 const v = activeVersion(patch);
+const req = v ? runtimeGuide(v).requirement : undefined;
 const name = patch.title;
-const terms = [discoveryText(patch.base.address, [patch], formats(v)), name, patch.summary].join(" ").toLowerCase();
+const terms = [discoveryText(patch.base.address, [patch], formats(v)), name, patch.summary, req?.badge ?? ""].join(" ").toLowerCase();
 ---
 <article class="patch-entry" data-search={terms}>
   <div class="patch-entry-main">
     <h3><a href={patch.url}>{name}</a></h3>
     <p class="entry-credit">{patch.authors.map(a => a.name).join(", ")}{v && <> · {v.label} · {v.profile.id.toUpperCase()}</>}</p>
+    {req?.customRuntime && <p class="entry-runtime"><span class="badge warn">{req.badge}</span></p>}
     <p class="entry-goal">{patch.summary.replace(/^SYNTHETIC EXAMPLE:\s*/i, "")}</p>
     <div class="entry-actions"><a class="btn primary" href={patch.url}>{v ? "View patch" : "Version history"} <Arrow /></a>
       {v && <GetButtons version={v} compact />}
@@ -36,3 +39,6 @@ const terms = [discoveryText(patch.base.address, [patch], formats(v)), name, pat
     else link.click();
   });
 </script>
+<style>
+  .entry-runtime { margin: 0.35rem 0 0; }
+</style>

@@ -1,0 +1,38 @@
+{
+  "contract_version": 1,
+  "source": {
+    "url": "https://huggingface.co/kabe0515/memt-Qwen4-35b-a3b/blob/9f4d622049b80cfc59ec42b59568293625abda4d/README.md",
+    "title": "MemT for Qwen4-35B-A3B — Measured results (list-ft step-01450)"
+  },
+  "affiliation": "kabe0515",
+  "conditions": "Author-reported state-only recall after restart with original conversation context removed (baseline = no-memory floor / state cleared = 0%). Evaluated on Tesla V100 32 GB with UD-IQ3_XXS in llama.cpp-qwen4-memt and in PyTorch.",
+  "measures": [
+    {
+      "benchmark": "MemT Spot-20",
+      "name": "llama.cpp UD-IQ3_XXS (n=20, state-only)",
+      "metric": "Recall",
+      "unit": "%",
+      "baseline": 0.0,
+      "patched": 55.0,
+      "better": "higher"
+    },
+    {
+      "benchmark": "MemT Spot-20",
+      "name": "PyTorch list-ft (n=20, state-only)",
+      "metric": "Recall",
+      "unit": "%",
+      "baseline": 0.0,
+      "patched": 65.0,
+      "better": "higher"
+    },
+    {
+      "benchmark": "Memory-Dependent Coding",
+      "name": "After restart, no context (n=3)",
+      "metric": "Pass rate",
+      "unit": "%",
+      "baseline": 0.0,
+      "patched": 100.0,
+      "better": "higher"
+    }
+  ]
+}

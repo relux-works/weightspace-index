@@ -10,7 +10,7 @@ source for derived files; it is never itself listed as `derived`.
 | | Replacement | LoRA | Sidecar |
 |---|---|---|---|
 | `kind` | `replacement` | `lora` | `sidecar` |
-| Files | One or more `.safetensors` files keyed by the base model's own tensor names | As published: PEFT `adapter_model.safetensors` with `adapter_config.json`, or one GGUF LoRA | One or more auxiliary `.safetensors` weight files with one or more `.json` config files |
+| Files | One or more `.safetensors` files keyed by the base model's own tensor names | As published: PEFT `adapter_model.safetensors` with `adapter_config.json`, or one GGUF LoRA | One or more auxiliary `.safetensors` weight files with one or more `.json` config files, or one self-describing `.gguf` sidecar |
 | Values | New values in the target profile's dtype | Low-rank factors and their scaling | Auxiliary runtime/architecture tensors (e.g. recurrent-depth mixers) over frozen base weights |
 | Applied by | Assignment into a copy of the target profile | The runtime: loaded as an adapter, or merged with the runtime's own tool | A runtime implementing the sidecar format (e.g. `sushi --loop` or a `vLLM` plugin) |
 | Exactness | Bit-exact | As exact as the runtime's arithmetic | As exact as the target runtime's execution |

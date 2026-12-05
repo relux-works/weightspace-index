@@ -1,0 +1,59 @@
+{
+  "contract_version": 1,
+  "changelog": "Initial import of MemT v2.0 step-01500 for Qwen3.8-27B (safetensors + metadata from kabe0515/memt-Qwen3.8-27b-nf4 @ bccd693 and matching GGUF sidecar memt.gguf from kabe0515/memt-Qwen3.8-27b-nf4-gguf @ 9819ed9).",
+  "target_profile": "bf16",
+  "files": [
+    {
+      "name": "memtv2.safetensors",
+      "role": "source",
+      "sha256": "2315b42f3f3256cf6629aef189ea0dc4a1fa49517689e4e3576298f11477d23d",
+      "size_bytes": 167014096,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "kabe0515/memt-Qwen3.8-27b-nf4",
+          "revision": "bccd69397fc96b02ea2dc7d66ca34443ecad185c",
+          "path": "memtv2.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "memtv2_ckpt.json",
+      "role": "source",
+      "sha256": "f630a80ac04f495acdceedc36ce2645cfcad43db81845510cceb64f186ee9ea6",
+      "size_bytes": 479,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "kabe0515/memt-Qwen3.8-27b-nf4",
+          "revision": "bccd69397fc96b02ea2dc7d66ca34443ecad185c",
+          "path": "memtv2_ckpt.json"
+        }
+      ]
+    },
+    {
+      "name": "memt.gguf",
+      "role": "derived",
+      "sha256": "bae876379b49422ab2bcf47c23cb211e9b053a966ba1614d491adb0d384bc97f",
+      "size_bytes": 167006048,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "kabe0515/memt-Qwen3.8-27b-nf4-gguf",
+          "revision": "9819ed9c19dfd0d1ca832fb4823f0cfdcf73d918",
+          "path": "memt.gguf"
+        }
+      ],
+      "derived_from": [
+        "2315b42f3f3256cf6629aef189ea0dc4a1fa49517689e4e3576298f11477d23d"
+      ],
+      "tool": {
+        "name": "kabedayo/llama.cpp-memt",
+        "version": "published-upstream"
+      }
+    }
+  ]
+}

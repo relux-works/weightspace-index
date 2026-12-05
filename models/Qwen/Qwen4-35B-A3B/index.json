@@ -6,6 +6,56 @@
     {
       "authors": [
         {
+          "name": "kabe0515",
+          "url": "https://huggingface.co/kabe0515"
+        }
+      ],
+      "kind": "sidecar",
+      "latest": 1,
+      "license": "Apache-2.0",
+      "slug": "kabe0515-memt-qwen4-35b-a3b",
+      "submitter": "ivanopcode",
+      "summary": "20.1 MiB MemT v2 list-ft sidecar GGUF over frozen Qwen4-35B-A3B (10 full-attention layers, ~5 MiB portable state file): 11/20 spot-20 recall on UD-IQ3_XXS and 3/3 memory-dependent coding after restart (vs 0/3 cleared). Requires Linux x86_64 + NVIDIA CUDA custom llama.cpp-qwen4-memt build — not stock llama.cpp.",
+      "tags": [
+        "memory",
+        "memt",
+        "episodic-memory",
+        "agent-memory",
+        "llama-cpp-memt"
+      ],
+      "title": "MemT v2 — Persistent Episodic Memory Sidecar",
+      "versions": [
+        {
+          "assessments": [],
+          "changelog": "Initial import of kabe0515/memt-Qwen4-35b-a3b (rev 9f4d622): 20.1 MiB list-ft step-01450 GGUF sidecar.",
+          "files": [
+            {
+              "format": "gguf",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "memt-qwen4-35b-listft-step1450.gguf",
+                  "repo_id": "kabe0515/memt-Qwen4-35b-a3b",
+                  "repo_type": "model",
+                  "revision": "9f4d622049b80cfc59ec42b59568293625abda4d"
+                }
+              ],
+              "name": "memt-qwen4-35b-listft-step1450.gguf",
+              "role": "source",
+              "sha256": "f0d0eb1aa63c7523ed9c86166b1eff4d43f11c98103f6ab124f0b18ef1b37b90",
+              "size_bytes": 21087328
+            }
+          ],
+          "runs": [],
+          "status": "active",
+          "target_profile": "bf16",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "authors": [
+        {
           "name": "Jason Titus (sliderforthewin)",
           "url": "https://huggingface.co/sliderforthewin"
         }

@@ -603,4 +603,62 @@ fn sidecar_patch_selection_badges_and_launch_plan() {
             .display_command
             .contains("ckpt_best_alesha_v3.safetensors")
     );
+    assert!(vllm_plan.requires_custom_runtime);
+    assert!(vllm_plan.executable.is_none());
+
+    // MemT sidecar must NEVER auto-exec stock llama-server and must emit --memt + warning.
+    let memt = CatalogPatch {
+        base: "Qwen/Qwen3.8-27B".into(),
+        slug: "kabe0515-memt-qwen3-8-27b".into(),
+        title: "MemT v2".into(),
+        files: vec![
+            PatchArtifact {
+                name: "memtv2.safetensors".into(),
+                role: "source".into(),
+                sha256: "a".repeat(64),
+                size_bytes: 100,
+                locators: vec![],
+            },
+            PatchArtifact {
+                name: "memtv2_ckpt.json".into(),
+                role: "source".into(),
+                sha256: "b".repeat(64),
+                size_bytes: 50,
+                locators: vec![],
+            },
+            PatchArtifact {
+                name: "memt.gguf".into(),
+                role: "derived".into(),
+                sha256: "c".repeat(64),
+                size_bytes: 100,
+                locators: vec![],
+            },
+        ],
+        ..sidecar
+    };
+    assert!(memt.has_sidecar());
+    assert_eq!(memt.format_badges(), vec!["sidecar"]);
+    assert!(
+        memt.runtime_requirement()
+            .unwrap()
+            .contains("llama.cpp-memt")
+    );
+    let memt_gguf_selected = select_artifacts(&memt, PullFormat::Auto, true);
+    assert_eq!(memt_gguf_selected.len(), 1);
+    assert_eq!(memt_gguf_selected[0].name, "memt.gguf");
+    let memt_plan = plan_launch(
+        EngineKind::LlamaCpp,
+        &memt,
+        Some(Path::new("/models/qwen38-q4.gguf")),
+        None,
+        Some(Path::new("/patches/memt")),
+    );
+    assert!(memt_plan.requires_custom_runtime);
+    assert!(memt_plan.executable.is_none());
+    assert!(
+        memt_plan
+            .display_command
+            .contains("--memt /patches/memt/memt.gguf")
+    );
+    assert!(!memt_plan.display_command.contains("--lora"));
 }

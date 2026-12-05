@@ -720,6 +720,8 @@ pub struct LaunchPlan {
     pub base_path: Option<PathBuf>,
     pub patched_model_path: Option<PathBuf>,
     pub adapter_path: Option<PathBuf>,
+    pub requires_custom_runtime: bool,
+    pub runtime_warning: Option<String>,
     pub notes: Vec<String>,
 }
 
@@ -738,91 +740,238 @@ pub fn plan_launch(
     let patched_str = patched_model_path.map(|p| p.display().to_string());
     let adapter_str = adapter_path.map(|p| p.display().to_string());
 
-    if !status.installed {
-        notes.push(format!(
-            "{} was not found in PATH. Install it via: {}",
-            engine.label(),
-            engine.install_hint()
-        ));
-    }
-
     if patch.kind == "sidecar" {
         let sidecar_dir = adapter_path
             .and_then(|p| if p.is_file() { p.parent() } else { Some(p) })
             .map(|p| p.display().to_string())
             .or_else(|| adapter_str.clone())
             .unwrap_or_else(|| "<sidecar-dir>".to_owned());
-        let has_sushi = patch
+        let warning = patch
+            .runtime_requirement()
+            .unwrap_or("Requires a specialized sidecar runtime — NOT stock llama.cpp / Ollama / plain PEFT")
+            .to_owned();
+
+        let memt_gguf = patch
+            .files
+            .iter()
+            .find(|f| f.name == "memt.gguf" || f.name.starts_with("memt-qwen4-"));
+        let has_dsv41_loop = patch.files.iter().any(|f| f.name == "entry.safetensors")
+            && patch.files.iter().any(|f| f.name == "loop.json");
+        let has_sushi_mlx = patch
             .files
             .iter()
             .any(|f| f.name == "loop_adapter_mlx.safetensors");
-        let vllm_ckpt = patch
-            .files
-            .iter()
-            .find(|f| f.name == "ckpt_best_alesha_v3.safetensors");
+        let vllm_ckpt = patch.files.iter().find(|f| {
+            matches!(
+                f.name.as_str(),
+                "ckpt_best_alesha_v3.safetensors"
+                    | "ckpt_200.safetensors"
+                    | "ckpt_final.safetensors"
+            )
+        });
 
+        notes.push(format!("WARNING: {warning}"));
         notes.push(format!(
-            "This patch is an architectural sidecar (kind: sidecar), not a PEFT or GGUF LoRA; base weights remain frozen and sidecar files live at: {sidecar_dir}"
+            "Base weights stay 100% frozen. Verified sidecar files are at: {sidecar_dir}"
         ));
-        if has_sushi {
-            notes.push(format!(
-                "Apple Silicon (sushi v1.9.1+): sushi serve --model <cooler-pack> --loop {sidecar_dir} --loop-depth 3"
-            ));
-        }
 
-        let (executable, args, display_command) = if engine == EngineKind::Vllm
+        let (executable, args, display_command, install_hint) = if let Some(mg) = memt_gguf {
+            let is_qwen4 = mg.name.starts_with("memt-qwen4-");
+            let gguf_path = format!("{sidecar_dir}/{}", mg.name);
+            let a = vec![
+                "-m".into(),
+                base_str.clone(),
+                "--memt".into(),
+                gguf_path,
+                "--memt-state-file".into(),
+                "state.gguf".into(),
+                "-ngl".into(),
+                "99".into(),
+                "-c".into(),
+                "4096".into(),
+                "--port".into(),
+                "8080".into(),
+            ];
+            let hint = if is_qwen4 {
+                notes.push(
+                    "Linux x86_64 + NVIDIA GPU only (not macOS/Windows/AMD). Download llama.cpp-qwen4-memt-linux-x64-cuda12.9.zip from https://huggingface.co/kabe0515/memt-Qwen4-35b-a3b."
+                        .into(),
+                );
+                "https://huggingface.co/kabe0515/memt-Qwen4-35b-a3b (llama.cpp-qwen4-memt Linux CUDA build)".to_owned()
+            } else {
+                notes.push(
+                    "Build https://github.com/kabedayo/llama.cpp-memt or use prebuilt CUDA zips from https://huggingface.co/kabe0515/memt-Qwen3.8-27b-nf4-gguf, then open http://127.0.0.1:8080/memt."
+                        .into(),
+                );
+                "https://github.com/kabedayo/llama.cpp-memt (patched llama.cpp fork with --memt)"
+                    .to_owned()
+            };
+            // Never auto-exec stock llama-server: it either rejects --memt or silently ignores memory.
+            (None, a.clone(), format_cmd("llama-server", &a), hint)
+        } else if has_dsv41_loop {
+            if engine == EngineKind::Vllm {
+                let a = vec![
+                    "serve".into(),
+                    base_str.clone(),
+                    "--tensor-parallel-size".into(),
+                    "4".into(),
+                    "--language-model-only".into(),
+                    "--trust-remote-code".into(),
+                ];
+                notes.push(
+                    "Requires vLLM >= 0.34.1rc1 + zero-fork dsv41_loop plugin (https://github.com/jasontitus/dsv41-loop-eval); place core/ and coda/ subdirs under DSV41_LOOP_DIR."
+                        .into(),
+                );
+                let cmd = format!(
+                    "DSV41_LOOP_DIR={sidecar_dir:?} DSV41_LOOP_DEPTH=3 DSV41_LOOP_CD_OMEGA=0.3 DSV41_LOOP_CD_REF=prev {}",
+                    format_cmd("vllm", &a)
+                );
+                (
+                    None,
+                    a,
+                    cmd,
+                    "https://github.com/jasontitus/dsv41-loop-eval".to_owned(),
+                )
+            } else {
+                let a = vec![
+                    "--serve".into(),
+                    "--model".into(),
+                    base_str.clone(),
+                    "--loop".into(),
+                    sidecar_dir.clone(),
+                    "--loop-depth".into(),
+                    "3".into(),
+                    "--loopcd-omega".into(),
+                    "0.3".into(),
+                    "--loopcd-ref".into(),
+                    "prev".into(),
+                ];
+                notes.push(
+                    "Apple Silicon: beamivalice/sushi (with core/ and coda/ subdirs under --loop dir). See https://github.com/jasontitus/dsv41-loop-eval."
+                        .into(),
+                );
+                let cmd = format_cmd("sushi", &a);
+                (
+                    None,
+                    a,
+                    cmd,
+                    "https://github.com/beamivalice/sushi".to_owned(),
+                )
+            }
+        } else if engine == EngineKind::Vllm
             && let Some(ckpt) = vllm_ckpt
         {
-            let exe = status
-                .binary_path
-                .clone()
-                .or_else(|| Some(PathBuf::from("vllm")));
             let ckpt_ref = format!("{sidecar_dir}/{}", ckpt.name);
+            let is_qwen4 = patch.base.to_ascii_lowercase().contains("qwen4");
+            let is_flash_next = patch.base.to_ascii_lowercase().contains("flash-next");
+            let arch = if is_qwen4 {
+                "LoopedQwen4MoeForCausalLM"
+            } else if is_flash_next {
+                "LoopedQwen4ExpForCausalLM"
+            } else {
+                "LoopedQwen3_5ForCausalLM"
+            };
             let a = vec![
                 "serve".into(),
                 base_str.clone(),
-                "--trust-remote-code".into(),
                 "--dtype".into(),
                 "bfloat16".into(),
+                "--hf-overrides".into(),
+                format!("{{\"architectures\":[\"{arch}\"]}}"),
             ];
+            let plugin_hint = if is_flash_next {
+                "pip install \"git+https://github.com/jasontitus/loopedqwen-next.git\" (or Strata)"
+            } else {
+                "pip install \"git+https://github.com/jasontitus/loopedqwen.git#subdirectory=vllm_looped_qwen38\""
+            };
+            notes.push(format!(
+                "Requires zero-fork vLLM plugin: {plugin_hint}. Does NOT use --enable-lora."
+            ));
+            let passes = if is_flash_next { "2" } else { "3" };
+            let cmd = format!(
+                "VLLM_LOOPED_CKPT={ckpt_ref:?} VLLM_LOOPED_NUM_PASSES={passes} {}",
+                format_cmd("vllm", &a)
+            );
+            (None, a, cmd, plugin_hint.to_owned())
+        } else if has_sushi_mlx {
+            let is_flash_next = patch.base.to_ascii_lowercase().contains("flash-next");
+            if is_flash_next {
+                notes.push(
+                    "Apple Silicon: use https://github.com/jasontitus/loopedqwen-next (MLX sidecar T=2) or vLLM 0.34+ / Strata with ckpt_final.safetensors."
+                        .into(),
+                );
+                let cmd = format!(
+                    "VLLM_LOOPED_CKPT=\"{sidecar_dir}/ckpt_final.safetensors\" vllm serve {base_str} --dtype bfloat16 --hf-overrides '{{\"architectures\":[\"LoopedQwen4ExpForCausalLM\"]}}'"
+                );
+                (
+                    None,
+                    Vec::new(),
+                    cmd,
+                    "https://github.com/jasontitus/loopedqwen-next".to_owned(),
+                )
+            } else {
+                let a = vec![
+                    "serve".into(),
+                    "--model".into(),
+                    base_str.clone(),
+                    "--loop".into(),
+                    sidecar_dir.clone(),
+                    "--loop-depth".into(),
+                    "3".into(),
+                ];
+                notes.push(format!(
+                    "Apple Silicon (sushi v1.9.1+): sushi serve --model <cooler-pack> --loop {sidecar_dir} --loop-depth 3"
+                ));
+                let cmd = format_cmd("sushi", &a);
+                (
+                    find_in_path("sushi"),
+                    a,
+                    cmd,
+                    "https://github.com/beamivalice/sushi (v1.9.1+)".to_owned(),
+                )
+            }
+        } else if let Some(ckpt) = vllm_ckpt {
+            let ckpt_ref = format!("{sidecar_dir}/{}", ckpt.name);
             notes.push(
-                "Requires the vllm_looped_qwen38 plugin (https://github.com/jasontitus/loopedqwen) and VLLM_LOOPED_CKPT / VLLM_LOOPED_NUM_PASSES=3; see the patch card for exact flags."
+                "Runs on CUDA via zero-fork vLLM plugin (`vllm_looped_qwen38`) or on Apple Silicon via `mlx-serve` plugin: https://github.com/jasontitus/loopedqwen"
                     .into(),
             );
             let cmd = format!(
-                "VLLM_LOOPED_CKPT={ckpt_ref:?} VLLM_LOOPED_NUM_PASSES=3 {}",
-                format_cmd("vllm", &a)
+                "VLLM_LOOPED_CKPT={ckpt_ref:?} vllm serve {base_str} --dtype bfloat16 --hf-overrides '{{\"architectures\":[\"LoopedQwen3_5ForCausalLM\"]}}'"
             );
-            (exe, a, cmd)
-        } else if has_sushi {
-            let a = vec![
-                "serve".into(),
-                "--model".into(),
-                base_str.clone(),
-                "--loop".into(),
-                sidecar_dir.clone(),
-                "--loop-depth".into(),
-                "3".into(),
-            ];
-            let cmd = format_cmd("sushi", &a);
-            (find_in_path("sushi"), a, cmd)
+            (
+                None,
+                Vec::new(),
+                cmd,
+                "https://github.com/jasontitus/loopedqwen".to_owned(),
+            )
         } else {
             let cmd = format!("# Load sidecar files from {sidecar_dir} with a compatible runtime");
-            (None, Vec::new(), cmd)
+            (None, Vec::new(), cmd, engine.install_hint().to_owned())
         };
 
         return LaunchPlan {
             engine,
-            engine_installed: status.installed,
-            install_hint: engine.install_hint().to_owned(),
+            engine_installed: executable.is_some(),
+            install_hint,
             executable,
             args,
             display_command,
             base_path: base_path.map(Path::to_path_buf),
             patched_model_path: patched_model_path.map(Path::to_path_buf),
             adapter_path: adapter_path.map(Path::to_path_buf),
+            requires_custom_runtime: true,
+            runtime_warning: Some(warning),
             notes,
         };
+    }
+
+    if !status.installed {
+        notes.push(format!(
+            "{} was not found in PATH. Install it via: {}",
+            engine.label(),
+            engine.install_hint()
+        ));
     }
 
     let (executable, args, display_command) = match engine {
@@ -988,6 +1137,8 @@ pub fn plan_launch(
         base_path: base_path.map(Path::to_path_buf),
         patched_model_path: patched_model_path.map(Path::to_path_buf),
         adapter_path: adapter_path.map(Path::to_path_buf),
+        requires_custom_runtime: false,
+        runtime_warning: None,
         notes,
     }
 }

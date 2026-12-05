@@ -1,0 +1,9 @@
+{
+  "contract_version": 1,
+  "matches": [
+    {
+      "base": "Qwen/Qwen3.8-Flash-Next",
+      "profile": "fp8"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "contract_version": 1,
+  "changelog": "Initial import of sliderforthewin/Looped-Qwen3.8-27B v3.1 default checkpoint (rev 689aa0f): 240 MB gated-workspace sidecar (v3.1/ckpt_200.safetensors + json).",
+  "target_profile": "bf16",
+  "files": [
+    {
+      "name": "ckpt_200.safetensors",
+      "role": "source",
+      "sha256": "f2f8e31f596384ce7ce04aba43aac76d0215a3db48dd9e9393b0cf42fd1ec1f6",
+      "size_bytes": 251489886,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen3.8-27B",
+          "revision": "689aa0f7a9ed2e07dae9e56843da45991111a3fa",
+          "path": "v3.1/ckpt_200.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "ckpt_200.json",
+      "role": "source",
+      "sha256": "01e3d0977358d94aa873de978c932cde40e03293b8e870198fc62dff068d61fb",
+      "size_bytes": 528,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen3.8-27B",
+          "revision": "689aa0f7a9ed2e07dae9e56843da45991111a3fa",
+          "path": "v3.1/ckpt_200.json"
+        }
+      ]
+    }
+  ]
+}

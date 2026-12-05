@@ -17,7 +17,7 @@ use clap::{CommandFactory, Parser, Subcommand};
 use crate::download::{PullFormat, download_base_profile, pull_patch};
 use crate::engines::{
     DiscoveryRoots, EngineKind, LaunchPlan, best_local_base, detect_engines, discover_local_models,
-    matches_base, plan_launch,
+    matches_base, plan_launch_with_paths,
 };
 use crate::error::ToolError;
 use crate::files::Sha256Hex;
@@ -29,6 +29,10 @@ use crate::ops::{
 };
 use crate::records::Records;
 use crate::registry::{AppPaths, RegistryConfig, RegistryKind, load_merged_catalog, sync_registry};
+use crate::runtimes::{
+    InstallStrategy, RuntimeInstallMethod, detect_all_managed_runtimes, detect_managed_runtime,
+    find_spec, install_managed_runtime, remove_managed_runtime, runtime_for_patch,
+};
 use crate::tui::{TuiExitAction, human_bytes, run_tui};
 
 #[derive(Parser)]
@@ -140,6 +144,11 @@ pub enum Command {
         /// Restrict lookup to one registry name.
         #[arg(long)]
         registry: Option<String>,
+    },
+    /// Manage isolated specialized sidecar runtimes (forks & plugins; never overwrites stock engines).
+    Runtime {
+        #[command(subcommand)]
+        action: RuntimeCommand,
     },
     /// Manage index registries (official default + custom Git/GitLab/Gitea/SSH/HTTP/local + pinning).
     Registry {
@@ -257,6 +266,38 @@ pub enum Command {
         /// Model directory previously patched with `apply --in-place`.
         #[arg(long)]
         model: PathBuf,
+    },
+}
+
+#[derive(Subcommand)]
+pub enum RuntimeCommand {
+    /// List specialized sidecar runtimes (forks & plugins), install status, and non-overwrite guarantees.
+    List {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Show provenance (author, upstream repo, verified fork, license, isolation) for one runtime.
+    Info {
+        /// Runtime ID (e.g. `llama-cpp-memt`, `sushi`, `vllm-looped-qwen38`, `loopedqwen-next`, `dsv41-loop`).
+        id: String,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Install an isolated sidecar runtime after displaying author/repo and obtaining explicit consent.
+    Install {
+        /// Runtime ID (run `wsp runtime list` to see available IDs).
+        id: String,
+        /// Install strategy: `auto` (prefers Homebrew formula if available), `brew`, or `source` (isolated dir/venv).
+        #[arg(long, default_value = "auto")]
+        method: String,
+        /// Confirm explicit consent non-interactively after reviewing provenance.
+        #[arg(long, short = 'y')]
+        yes: bool,
+    },
+    /// Remove an isolated Weightspace-managed runtime directory (never touches stock engines).
+    Remove {
+        /// Runtime ID to remove.
+        id: String,
     },
 }
 
@@ -447,6 +488,7 @@ pub fn run() -> ExitCode {
             print_paths,
             registry.as_deref(),
         )),
+        Command::Runtime { action } => finish_client(cmd_runtime(action)),
         Command::Registry { action } => finish_client(cmd_registry(action)),
         Command::Check { repo } => legacy(check(&repo_or_current(repo))),
         Command::Generate { repo } => legacy(regenerate(&repo_or_current(repo))),
@@ -613,7 +655,22 @@ fn cmd_tui(registry_filter: Option<&str>) -> Result<(), ToolError> {
             print_launch_plan(&plan);
             Ok(())
         }
-        TuiExitAction::LaunchEngine(plan) => execute_or_print_plan(&plan),
+        TuiExitAction::LaunchEngine(plan) => execute_or_print_plan(&plan, &paths),
+        TuiExitAction::InstallRuntime(rt_id) => {
+            let spec = find_spec(&rt_id).ok_or_else(|| ToolError::NotFound {
+                detail: format!("unknown managed runtime {rt_id:?}"),
+            })?;
+            let bin = install_managed_runtime(spec, InstallStrategy::Auto, &paths, false)?;
+            println!(
+                "✓ Installed isolated runtime `{}` at {}",
+                spec.id,
+                bin.display()
+            );
+            println!(
+                "  Stock engines were NOT modified. Re-run `wsp` to launch with this runtime."
+            );
+            Ok(())
+        }
     }
 }
 
@@ -676,6 +733,22 @@ fn cmd_info(address: &str, registry: Option<&str>, json: bool) -> Result<(), Too
     );
     if let Some(req) = patch.runtime_requirement() {
         println!("Runtime:   WARNING: {req}");
+        if let Some(spec) = runtime_for_patch(patch, false) {
+            let rt_status = detect_managed_runtime(spec, &paths);
+            let state = if rt_status.installed {
+                format!(
+                    "installed ({})",
+                    rt_status
+                        .binary_path
+                        .as_ref()
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_else(|| spec.binary_name.to_owned())
+                )
+            } else {
+                format!("not installed -> {}", rt_status.recommended_command)
+            };
+            println!("RuntimeID: {}  [{state}]", spec.id);
+        }
     }
     println!("Registry:  {}", patch.registry);
     println!("License:   {}", patch.license);
@@ -828,6 +901,7 @@ fn cmd_engines(json: bool) -> Result<(), ToolError> {
         println!("{out}");
         return Ok(());
     }
+    println!("Stock inference engines:");
     for e in engines {
         let state = if e.installed {
             "installed"
@@ -839,9 +913,147 @@ fn cmd_engines(json: bool) -> Result<(), ToolError> {
             .as_ref()
             .map(|p| p.display().to_string())
             .unwrap_or_else(|| e.install_hint.to_owned());
-        println!("{:<14}  [{state}]  {path_or_hint}", e.id);
+        println!("  {:<14}  [{state}]  {path_or_hint}", e.id);
     }
+    let paths = AppPaths::resolve();
+    let runtimes = detect_all_managed_runtimes(&paths);
+    println!();
+    println!("Specialized sidecar runtimes (isolated; never overwrite stock engines):");
+    for rt in runtimes {
+        let state = if rt.installed {
+            "installed"
+        } else if !rt.supported_on_host {
+            "other-os "
+        } else {
+            "missing  "
+        };
+        let detail = rt
+            .binary_path
+            .as_ref()
+            .map(|p| {
+                let origin = rt.install_origin.as_deref().unwrap_or("local");
+                format!("{} ({origin})", p.display())
+            })
+            .unwrap_or(rt.recommended_command);
+        println!("  {:<22}  [{state}]  {detail}", rt.spec.id);
+    }
+    println!(
+        "Run `wsp runtime info <id>` for author/repository details or `wsp runtime install <id>`."
+    );
     Ok(())
+}
+
+fn cmd_runtime(action: RuntimeCommand) -> Result<(), ToolError> {
+    let paths = AppPaths::resolve();
+    match action {
+        RuntimeCommand::List { json } => {
+            let runtimes = detect_all_managed_runtimes(&paths);
+            if json {
+                let out = serde_json::to_string_pretty(&runtimes)
+                    .map_err(|e| ToolError::internal(format!("serialize runtimes: {e}")))?;
+                println!("{out}");
+                return Ok(());
+            }
+            for rt in runtimes {
+                let state = if rt.installed {
+                    "installed"
+                } else if !rt.supported_on_host {
+                    "other-os "
+                } else {
+                    "missing  "
+                };
+                let detail = rt
+                    .binary_path
+                    .as_ref()
+                    .map(|p| {
+                        let origin = rt.install_origin.as_deref().unwrap_or("local");
+                        format!("{} ({origin})", p.display())
+                    })
+                    .unwrap_or_else(|| rt.recommended_command.clone());
+                println!(
+                    "{:<22}  [{state}]  {:<24}  {detail}",
+                    rt.spec.id, rt.spec.author
+                );
+            }
+            Ok(())
+        }
+        RuntimeCommand::Info { id, json } => {
+            let spec = find_spec(&id).ok_or_else(|| ToolError::NotFound {
+                detail: format!(
+                    "unknown specialized runtime {id:?}; run `wsp runtime list` to see supported IDs"
+                ),
+            })?;
+            let status = detect_managed_runtime(spec, &paths);
+            if json {
+                let out = serde_json::to_string_pretty(&status)
+                    .map_err(|e| ToolError::internal(format!("serialize runtime: {e}")))?;
+                println!("{out}");
+                return Ok(());
+            }
+            println!("Runtime ID:      {}", spec.id);
+            println!("Name:            {}", spec.label);
+            println!("Original author: {}", spec.author);
+            println!("License:         {}", spec.license);
+            println!("Upstream repo:   {}", spec.upstream_repo);
+            if let Some(verified) = spec.verified_repo {
+                println!("Verified fork:   {verified}");
+            }
+            if let Some(pin) = spec.pinned_commit {
+                println!("Pinned revision: {pin}");
+            }
+            if let Some(formula) = spec.homebrew_formula {
+                println!("Homebrew:        brew install {formula}");
+            }
+            println!("Binary name:     {}", spec.binary_name);
+            println!("Isolation:       {}", spec.does_not_overwrite);
+            println!("Platforms:       {}", spec.platform.label());
+            println!(
+                "Host status:     {}",
+                if let Some(ref p) = status.binary_path {
+                    format!(
+                        "installed at {} ({})",
+                        p.display(),
+                        status.install_origin.as_deref().unwrap_or("local")
+                    )
+                } else if !status.supported_on_host {
+                    format!(
+                        "not supported on this host (requires {})",
+                        spec.platform.label()
+                    )
+                } else {
+                    format!("not installed -> {}", status.recommended_command)
+                }
+            );
+            println!("Notes:           {}", spec.notes);
+            Ok(())
+        }
+        RuntimeCommand::Install { id, method, yes } => {
+            let spec = find_spec(&id).ok_or_else(|| ToolError::NotFound {
+                detail: format!(
+                    "unknown specialized runtime {id:?}; run `wsp runtime list` to see supported IDs"
+                ),
+            })?;
+            let strategy = InstallStrategy::parse(&method)?;
+            let bin = install_managed_runtime(spec, strategy, &paths, yes)?;
+            println!(
+                "✓ Installed isolated runtime `{}` at {}",
+                spec.id,
+                bin.display()
+            );
+            println!("  Stock engines (`llama-server`, `vllm`, `ollama`) were NOT modified.");
+            Ok(())
+        }
+        RuntimeCommand::Remove { id } => {
+            let spec = find_spec(&id).ok_or_else(|| ToolError::NotFound {
+                detail: format!(
+                    "unknown specialized runtime {id:?}; run `wsp runtime list` to see supported IDs"
+                ),
+            })?;
+            let msg = remove_managed_runtime(spec, &paths)?;
+            println!("{msg}");
+            Ok(())
+        }
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -961,18 +1173,19 @@ fn cmd_run(
             .or(pulled.gguf_adapter.as_deref())
     };
 
-    let plan = plan_launch(
+    let plan = plan_launch_with_paths(
         engine,
         patch,
         base_path.as_deref(),
         patched_model_path.as_deref(),
         adapter,
+        &paths,
     );
     if print_paths {
         print_launch_plan(&plan);
         Ok(())
     } else {
-        execute_or_print_plan(&plan)
+        execute_or_print_plan(&plan, &paths)
     }
 }
 
@@ -986,18 +1199,55 @@ fn print_launch_plan(plan: &LaunchPlan) {
     if let Some(ref ad) = plan.adapter_path {
         println!("ADAPTER_PATH={}", ad.display());
     }
+    if let Some(ref rt) = plan.managed_runtime_id {
+        println!("RUNTIME_ID={rt}");
+    }
+    for (k, v) in &plan.env {
+        println!("ENV_{k}={v}");
+    }
     println!("COMMAND={}", plan.display_command);
     for note in &plan.notes {
         eprintln!("note: {note}");
     }
 }
 
-fn execute_or_print_plan(plan: &LaunchPlan) -> Result<(), ToolError> {
+fn execute_or_print_plan(plan: &LaunchPlan, paths: &AppPaths) -> Result<(), ToolError> {
     if plan.requires_custom_runtime && plan.executable.is_none() {
         if let Some(ref warn) = plan.runtime_warning {
-            eprintln!("⚠ Custom runtime required (not compatible with stock llama.cpp / Ollama):");
+            eprintln!(
+                "⚠ Specialized runtime required (not compatible with stock llama.cpp / Ollama):"
+            );
             eprintln!("  {warn}");
             eprintln!("  Install / docs: {}\n", plan.install_hint);
+        }
+        if let Some(ref rt_id) = plan.managed_runtime_id
+            && let Some(spec) = find_spec(rt_id)
+        {
+            if std::io::stdin().is_terminal()
+                && spec.platform.is_supported_on_current_host()
+                && spec.method != RuntimeInstallMethod::ManualDownload
+            {
+                eprintln!(
+                    "Isolated runtime `{}` is available (author: {}, repo: {}).",
+                    spec.id, spec.author, spec.upstream_repo
+                );
+                eprintln!("  {}", spec.does_not_overwrite);
+                eprint!("Review provenance and install `{}` now? [y/N]: ", spec.id);
+                let _ = std::io::Write::flush(&mut std::io::stderr());
+                let mut answer = String::new();
+                if std::io::stdin().read_line(&mut answer).is_ok()
+                    && matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes")
+                {
+                    let exe = install_managed_runtime(spec, InstallStrategy::Auto, paths, false)?;
+                    eprintln!("✓ Installed isolated `{}` at {}", spec.id, exe.display());
+                    return spawn_plan_executable(plan, &exe);
+                }
+            } else {
+                eprintln!(
+                    "Tip: run `wsp runtime info {}` or `wsp runtime install {}` (isolated; never overwrites stock engines).",
+                    spec.id, spec.id
+                );
+            }
         }
         print_launch_plan(plan);
         return Ok(());
@@ -1015,17 +1265,28 @@ fn execute_or_print_plan(plan: &LaunchPlan) -> Result<(), ToolError> {
         print_launch_plan(plan);
         return Ok(());
     };
+    spawn_plan_executable(plan, exe)
+}
+
+fn spawn_plan_executable(plan: &LaunchPlan, exe: &Path) -> Result<(), ToolError> {
     eprintln!("Launching: {}", plan.display_command);
     let status = ProcessCommand::new(exe)
         .args(&plan.args)
+        .envs(plan.env.iter().map(|(k, v)| (k.as_str(), v.as_str())))
         .status()
         .map_err(|e| ToolError::Engine {
-            engine: plan.engine.id().to_owned(),
+            engine: plan
+                .managed_runtime_id
+                .clone()
+                .unwrap_or_else(|| plan.engine.id().to_owned()),
             detail: format!("failed to spawn {}: {e}", exe.display()),
         })?;
     if !status.success() {
         return Err(ToolError::Engine {
-            engine: plan.engine.id().to_owned(),
+            engine: plan
+                .managed_runtime_id
+                .clone()
+                .unwrap_or_else(|| plan.engine.id().to_owned()),
             detail: format!("process exited with status {status}"),
         });
     }

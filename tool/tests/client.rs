@@ -654,11 +654,209 @@ fn sidecar_patch_selection_badges_and_launch_plan() {
         Some(Path::new("/patches/memt")),
     );
     assert!(memt_plan.requires_custom_runtime);
-    assert!(memt_plan.executable.is_none());
+    assert_eq!(
+        memt_plan.managed_runtime_id.as_deref(),
+        Some("llama-cpp-memt")
+    );
     assert!(
         memt_plan
             .display_command
             .contains("--memt /patches/memt/memt.gguf")
     );
     assert!(!memt_plan.display_command.contains("--lora"));
+}
+
+#[test]
+fn isolated_managed_runtimes_coexist_with_stock_engines_and_require_explicit_consent() {
+    use weightspace_tools::engines::plan_launch_with_paths;
+    use weightspace_tools::registry::{CatalogPatch, PatchArtifact};
+    use weightspace_tools::runtimes::{
+        InstallStrategy, detect_managed_runtime, find_spec, format_consent_card,
+        isolated_binary_path, resolve_install_method,
+    };
+
+    let tmp = tempfile::tempdir().unwrap();
+    let paths = AppPaths {
+        config_file: tmp.path().join("registries.toml"),
+        cache_dir: tmp.path().join("cache"),
+        data_dir: tmp.path().join("data"),
+    };
+
+    // 1. Provenance & explicit consent card must display author, upstream repo, verified fork, pin, and non-overwrite guarantee.
+    let memt_spec = find_spec("llama-cpp-memt").unwrap();
+    let method = resolve_install_method(memt_spec, InstallStrategy::Auto, true).unwrap();
+    assert_eq!(method, "homebrew");
+    let card = format_consent_card(memt_spec, method, &paths);
+    assert!(card.contains("kabedayo / kabe0515"), "{card}");
+    assert!(
+        card.contains("https://github.com/kabedayo/llama.cpp-memt"),
+        "{card}"
+    );
+    assert!(
+        card.contains("https://github.com/relux-works/llama.cpp-memt"),
+        "{card}"
+    );
+    assert!(
+        card.contains("60a5fc4429b6b61f9dc1ad9186e2232f8d21ce0c"),
+        "{card}"
+    );
+    assert!(card.contains("relux-works/tap/llama-cpp-memt"), "{card}");
+    assert!(
+        card.contains("NEVER overwrites stock `llama-server`"),
+        "{card}"
+    );
+
+    // 2. Side-by-side coexistence: installing isolated `llama-server-memt` in WEIGHTSPACE_DATA/runtimes/
+    //    activates `executable: Some(isolated_bin)` for MemT sidecars without touching stock `llama-server`.
+    let memt_patch = CatalogPatch {
+        registry: "local".into(),
+        registry_root: tmp.path().to_path_buf(),
+        registry_kind: RegistryKind::Local,
+        registry_url: tmp.path().display().to_string(),
+        registry_pin: None,
+        base: "Qwen/Qwen3.8-27B".into(),
+        slug: "kabe0515-memt-qwen3-8-27b".into(),
+        title: "MemT v2".into(),
+        summary: "MemT persistent memory sidecar.".into(),
+        kind: "sidecar".into(),
+        license: "Apache-2.0".into(),
+        tags: vec!["memt".into()],
+        version: 1,
+        target_profile: "bf16".into(),
+        changelog: "Initial.".into(),
+        files: vec![PatchArtifact {
+            name: "memt.gguf".into(),
+            role: "derived".into(),
+            sha256: "c".repeat(64),
+            size_bytes: 100,
+            locators: vec![],
+        }],
+        added_unix: 0,
+        highlight: None,
+    };
+
+    let isolated_bin = isolated_binary_path(memt_spec, &paths);
+    fs::create_dir_all(isolated_bin.parent().unwrap()).unwrap();
+    fs::write(&isolated_bin, "#!/bin/sh\necho fake-memt\n").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut perms = fs::metadata(&isolated_bin).unwrap().permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&isolated_bin, perms).unwrap();
+    }
+
+    let status = detect_managed_runtime(memt_spec, &paths);
+    assert!(status.installed);
+    assert_eq!(status.binary_path.as_deref(), Some(isolated_bin.as_path()));
+    assert_eq!(
+        status.install_origin.as_deref(),
+        Some("weightspace-isolated")
+    );
+
+    let plan_after = plan_launch_with_paths(
+        EngineKind::LlamaCpp,
+        &memt_patch,
+        Some(Path::new("/models/qwen38-q4.gguf")),
+        None,
+        Some(Path::new("/patches/memt")),
+        &paths,
+    );
+    assert_eq!(
+        plan_after.executable.as_deref(),
+        Some(isolated_bin.as_path())
+    );
+    assert!(plan_after.display_command.starts_with("llama-server-memt "));
+
+    // 3. Isolated vLLM plugin wrapper gets `executable: Some(wrapper)` AND required env vars.
+    let vllm_spec = find_spec("vllm-looped-qwen38").unwrap();
+    let vllm_wrapper = isolated_binary_path(vllm_spec, &paths);
+    fs::create_dir_all(vllm_wrapper.parent().unwrap()).unwrap();
+    fs::write(&vllm_wrapper, "#!/bin/sh\necho fake-vllm-looped\n").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut perms = fs::metadata(&vllm_wrapper).unwrap().permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&vllm_wrapper, perms).unwrap();
+    }
+
+    let looped_patch = CatalogPatch {
+        base: "Qwen/Qwen4-35B-A3B".into(),
+        slug: "sliderforthewin-looped-qwen4-35b-a3b".into(),
+        files: vec![PatchArtifact {
+            name: "ckpt_best_alesha_v3.safetensors".into(),
+            role: "source".into(),
+            sha256: "a".repeat(64),
+            size_bytes: 100,
+            locators: vec![],
+        }],
+        ..memt_patch
+    };
+    let vllm_plan = plan_launch_with_paths(
+        EngineKind::Vllm,
+        &looped_patch,
+        Some(Path::new("/models/qwen4-fp8")),
+        None,
+        Some(Path::new("/patches/looped")),
+        &paths,
+    );
+    assert_eq!(
+        vllm_plan.executable.as_deref(),
+        Some(vllm_wrapper.as_path())
+    );
+    assert!(
+        vllm_plan
+            .env
+            .iter()
+            .any(|(k, v)| k == "VLLM_LOOPED_CKPT" && v.contains("ckpt_best_alesha_v3.safetensors"))
+    );
+    assert!(
+        vllm_plan
+            .env
+            .iter()
+            .any(|(k, v)| k == "VLLM_LOOPED_NUM_PASSES" && v == "3")
+    );
+
+    // 4. CLI `wsp runtime list --json`, `wsp runtime info llama-cpp-memt`, and explicit consent refusal in non-TTY.
+    let bin = env!("CARGO_BIN_EXE_wsp");
+    let run_wsp = |args: &[&str]| {
+        Command::new(bin)
+            .args(args)
+            .env("WEIGHTSPACE_CONFIG", &paths.config_file)
+            .env("WEIGHTSPACE_CACHE", &paths.cache_dir)
+            .env("WEIGHTSPACE_DATA", &paths.data_dir)
+            .output()
+            .unwrap()
+    };
+
+    let list = run_wsp(&["runtime", "list", "--json"]);
+    assert!(
+        list.status.success(),
+        "{}",
+        String::from_utf8_lossy(&list.stderr)
+    );
+    let list_json: serde_json::Value = serde_json::from_slice(&list.stdout).unwrap();
+    assert_eq!(list_json.as_array().unwrap().len(), 6);
+
+    let info = run_wsp(&["runtime", "info", "llama-cpp-memt"]);
+    assert!(
+        info.status.success(),
+        "{}",
+        String::from_utf8_lossy(&info.stderr)
+    );
+    let info_out = String::from_utf8_lossy(&info.stdout);
+    assert!(info_out.contains("kabedayo / kabe0515"), "{info_out}");
+    assert!(
+        info_out.contains("relux-works/llama.cpp-memt"),
+        "{info_out}"
+    );
+    assert!(info_out.contains("weightspace-isolated"), "{info_out}");
+
+    // Non-interactive `wsp runtime install` MUST refuse without `--yes` after displaying consent card.
+    let install_no_tty = run_wsp(&["runtime", "install", "llama-cpp-memt"]);
+    assert!(!install_no_tty.status.success());
+    let stderr = String::from_utf8_lossy(&install_no_tty.stderr);
+    assert!(stderr.contains("kabedayo / kabe0515"), "{stderr}");
+    assert!(stderr.contains("explicit consent required"), "{stderr}");
 }

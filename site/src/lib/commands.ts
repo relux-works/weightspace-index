@@ -79,6 +79,10 @@ export const toolCommands = {
     text: "# Launch interactive TUI (detects local models & engines)\nwsp\n\n# Or use hf-style subcommands (no auth required)\nwsp search qwen\nwsp models\nwsp run Qwen/Qwen3.8-27B/harness-hub-pi --engine llama.cpp",
     source: DOCS.apply,
   },
+  runtimes: {
+    text: "# Inspect & install isolated sidecar runtimes (explicit consent; never overwrites stock engines)\nwsp runtime list\nwsp runtime info llama-cpp-memt\nwsp runtime install llama-cpp-memt   # installs as llama-server-memt; stock llama-server stays untouched",
+    source: DOCS.apply,
+  },
   apply: {
     text: "weightspace apply \\\n  --patch ./my-patch.safetensors \\\n  --model ./my-model \\\n  --out ./my-model-patched",
     source: DOCS.apply,

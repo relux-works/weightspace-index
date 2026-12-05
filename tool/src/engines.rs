@@ -716,11 +716,13 @@ pub struct LaunchPlan {
     pub install_hint: String,
     pub executable: Option<PathBuf>,
     pub args: Vec<String>,
+    pub env: Vec<(String, String)>,
     pub display_command: String,
     pub base_path: Option<PathBuf>,
     pub patched_model_path: Option<PathBuf>,
     pub adapter_path: Option<PathBuf>,
     pub requires_custom_runtime: bool,
+    pub managed_runtime_id: Option<String>,
     pub runtime_warning: Option<String>,
     pub notes: Vec<String>,
 }
@@ -731,6 +733,25 @@ pub fn plan_launch(
     base_path: Option<&Path>,
     patched_model_path: Option<&Path>,
     adapter_path: Option<&Path>,
+) -> LaunchPlan {
+    let paths = AppPaths::resolve();
+    plan_launch_with_paths(
+        engine,
+        patch,
+        base_path,
+        patched_model_path,
+        adapter_path,
+        &paths,
+    )
+}
+
+pub fn plan_launch_with_paths(
+    engine: EngineKind,
+    patch: &CatalogPatch,
+    base_path: Option<&Path>,
+    patched_model_path: Option<&Path>,
+    adapter_path: Option<&Path>,
+    paths: &AppPaths,
 ) -> LaunchPlan {
     let status = detect_engine(engine);
     let mut notes = Vec::new();
@@ -770,12 +791,17 @@ pub fn plan_launch(
             )
         });
 
+        let managed_spec = crate::runtimes::runtime_for_patch(patch, engine == EngineKind::Vllm);
+        let managed_status =
+            managed_spec.map(|s| crate::runtimes::detect_managed_runtime(s, paths));
+        let managed_runtime_id = managed_spec.map(|s| s.id.to_owned());
+
         notes.push(format!("WARNING: {warning}"));
         notes.push(format!(
             "Base weights stay 100% frozen. Verified sidecar files are at: {sidecar_dir}"
         ));
 
-        let (executable, args, display_command, install_hint) = if let Some(mg) = memt_gguf {
+        let (executable, args, env, display_command, install_hint) = if let Some(mg) = memt_gguf {
             let is_qwen4 = mg.name.starts_with("memt-qwen4-");
             let gguf_path = format!("{sidecar_dir}/{}", mg.name);
             let a = vec![
@@ -792,22 +818,42 @@ pub fn plan_launch(
                 "--port".into(),
                 "8080".into(),
             ];
+            let exe = managed_status.as_ref().and_then(|s| s.binary_path.clone());
+            let bin_label = if is_qwen4 {
+                "llama-server-qwen4-memt"
+            } else {
+                "llama-server-memt"
+            };
             let hint = if is_qwen4 {
                 notes.push(
                     "Linux x86_64 + NVIDIA GPU only (not macOS/Windows/AMD). Download llama.cpp-qwen4-memt-linux-x64-cuda12.9.zip from https://huggingface.co/kabe0515/memt-Qwen4-35b-a3b."
                         .into(),
                 );
                 "https://huggingface.co/kabe0515/memt-Qwen4-35b-a3b (llama.cpp-qwen4-memt Linux CUDA build)".to_owned()
+            } else if let Some(ref p) = exe {
+                notes.push(format!(
+                    "Using isolated llama-server-memt ({}) — stock llama-server is untouched. Open http://127.0.0.1:8080/memt after launch.",
+                    p.display()
+                ));
+                managed_status
+                    .as_ref()
+                    .map(|s| s.recommended_command.clone())
+                    .unwrap_or_else(|| "wsp runtime install llama-cpp-memt".to_owned())
             } else {
                 notes.push(
-                    "Build https://github.com/kabedayo/llama.cpp-memt or use prebuilt CUDA zips from https://huggingface.co/kabe0515/memt-Qwen3.8-27b-nf4-gguf, then open http://127.0.0.1:8080/memt."
+                    "Install isolated fork (never overwrites stock llama-server): `wsp runtime install llama-cpp-memt` or `brew install relux-works/tap/llama-cpp-memt`, then open http://127.0.0.1:8080/memt."
                         .into(),
                 );
-                "https://github.com/kabedayo/llama.cpp-memt (patched llama.cpp fork with --memt)"
-                    .to_owned()
+                managed_status
+                    .as_ref()
+                    .map(|s| s.recommended_command.clone())
+                    .unwrap_or_else(|| {
+                        "wsp runtime install llama-cpp-memt  (or: brew install relux-works/tap/llama-cpp-memt)"
+                            .to_owned()
+                    })
             };
-            // Never auto-exec stock llama-server: it either rejects --memt or silently ignores memory.
-            (None, a.clone(), format_cmd("llama-server", &a), hint)
+            // Never auto-exec stock llama-server: only run the dedicated isolated MemT binary.
+            (exe, a.clone(), Vec::new(), format_cmd(bin_label, &a), hint)
         } else if has_dsv41_loop {
             if engine == EngineKind::Vllm {
                 let a = vec![
@@ -818,20 +864,38 @@ pub fn plan_launch(
                     "--language-model-only".into(),
                     "--trust-remote-code".into(),
                 ];
-                notes.push(
-                    "Requires vLLM >= 0.34.1rc1 + zero-fork dsv41_loop plugin (https://github.com/jasontitus/dsv41-loop-eval); place core/ and coda/ subdirs under DSV41_LOOP_DIR."
-                        .into(),
-                );
+                let env_vars = vec![
+                    ("DSV41_LOOP_DIR".into(), sidecar_dir.clone()),
+                    ("DSV41_LOOP_DEPTH".into(), "3".into()),
+                    ("DSV41_LOOP_CD_OMEGA".into(), "0.3".into()),
+                    ("DSV41_LOOP_CD_REF".into(), "prev".into()),
+                ];
+                let exe = managed_status.as_ref().and_then(|s| s.binary_path.clone());
+                let bin_label = if exe.is_some() {
+                    "vllm-dsv41-loop"
+                } else {
+                    "vllm"
+                };
+                if let Some(ref p) = exe {
+                    notes.push(format!(
+                        "Using isolated vLLM plugin wrapper ({}) — stock system vLLM is untouched.",
+                        p.display()
+                    ));
+                } else {
+                    notes.push(
+                        "Requires vLLM >= 0.34.1rc1 + isolated dsv41_loop plugin (`wsp runtime install dsv41-loop`); place core/ and coda/ subdirs under DSV41_LOOP_DIR."
+                            .into(),
+                    );
+                }
                 let cmd = format!(
                     "DSV41_LOOP_DIR={sidecar_dir:?} DSV41_LOOP_DEPTH=3 DSV41_LOOP_CD_OMEGA=0.3 DSV41_LOOP_CD_REF=prev {}",
-                    format_cmd("vllm", &a)
+                    format_cmd(bin_label, &a)
                 );
-                (
-                    None,
-                    a,
-                    cmd,
-                    "https://github.com/jasontitus/dsv41-loop-eval".to_owned(),
-                )
+                let hint = managed_status
+                    .as_ref()
+                    .map(|s| s.recommended_command.clone())
+                    .unwrap_or_else(|| "wsp runtime install dsv41-loop".to_owned());
+                (exe, a, env_vars, cmd, hint)
             } else {
                 let a = vec![
                     "--serve".into(),
@@ -846,17 +910,20 @@ pub fn plan_launch(
                     "--loopcd-ref".into(),
                     "prev".into(),
                 ];
+                let exe = managed_status.as_ref().and_then(|s| s.binary_path.clone());
                 notes.push(
-                    "Apple Silicon: beamivalice/sushi (with core/ and coda/ subdirs under --loop dir). See https://github.com/jasontitus/dsv41-loop-eval."
+                    "Apple Silicon: beamivalice/sushi (with core/ and coda/ subdirs under --loop dir). Install with `wsp runtime install sushi` or `brew install beamivalice/tap/sushi`."
                         .into(),
                 );
                 let cmd = format_cmd("sushi", &a);
-                (
-                    None,
-                    a,
-                    cmd,
-                    "https://github.com/beamivalice/sushi".to_owned(),
-                )
+                let hint = managed_status
+                    .as_ref()
+                    .map(|s| s.recommended_command.clone())
+                    .unwrap_or_else(|| {
+                        "wsp runtime install sushi  (or: brew install beamivalice/tap/sushi)"
+                            .to_owned()
+                    });
+                (exe, a, Vec::new(), cmd, hint)
             }
         } else if engine == EngineKind::Vllm
             && let Some(ckpt) = vllm_ckpt
@@ -879,36 +946,78 @@ pub fn plan_launch(
                 "--hf-overrides".into(),
                 format!("{{\"architectures\":[\"{arch}\"]}}"),
             ];
-            let plugin_hint = if is_flash_next {
-                "pip install \"git+https://github.com/jasontitus/loopedqwen-next.git\" (or Strata)"
-            } else {
-                "pip install \"git+https://github.com/jasontitus/loopedqwen.git#subdirectory=vllm_looped_qwen38\""
-            };
-            notes.push(format!(
-                "Requires zero-fork vLLM plugin: {plugin_hint}. Does NOT use --enable-lora."
-            ));
             let passes = if is_flash_next { "2" } else { "3" };
+            let env_vars = vec![
+                ("VLLM_LOOPED_CKPT".into(), ckpt_ref.clone()),
+                ("VLLM_LOOPED_NUM_PASSES".into(), passes.into()),
+            ];
+            let exe = managed_status.as_ref().and_then(|s| s.binary_path.clone());
+            let rt_id = managed_spec.map(|s| s.id).unwrap_or(if is_flash_next {
+                "loopedqwen-next"
+            } else {
+                "vllm-looped-qwen38"
+            });
+            let bin_label = if exe.is_some() {
+                managed_spec.map(|s| s.binary_name).unwrap_or("vllm")
+            } else {
+                "vllm"
+            };
+            if let Some(ref p) = exe {
+                notes.push(format!(
+                    "Using isolated vLLM plugin wrapper ({}) — stock system vLLM is untouched. Does NOT use --enable-lora.",
+                    p.display()
+                ));
+            } else {
+                notes.push(format!(
+                    "Install isolated zero-fork vLLM plugin: `wsp runtime install {rt_id}` (never touches system Python/vLLM). Does NOT use --enable-lora."
+                ));
+            }
             let cmd = format!(
                 "VLLM_LOOPED_CKPT={ckpt_ref:?} VLLM_LOOPED_NUM_PASSES={passes} {}",
-                format_cmd("vllm", &a)
+                format_cmd(bin_label, &a)
             );
-            (None, a, cmd, plugin_hint.to_owned())
+            let hint = managed_status
+                .as_ref()
+                .map(|s| s.recommended_command.clone())
+                .unwrap_or_else(|| format!("wsp runtime install {rt_id}"));
+            (exe, a, env_vars, cmd, hint)
         } else if has_sushi_mlx {
             let is_flash_next = patch.base.to_ascii_lowercase().contains("flash-next");
             if is_flash_next {
+                let ckpt_ref = format!("{sidecar_dir}/ckpt_final.safetensors");
+                let a = vec![
+                    "serve".into(),
+                    base_str.clone(),
+                    "--dtype".into(),
+                    "bfloat16".into(),
+                    "--hf-overrides".into(),
+                    "{\"architectures\":[\"LoopedQwen4ExpForCausalLM\"]}".into(),
+                ];
+                let env_vars = vec![
+                    ("VLLM_LOOPED_CKPT".into(), ckpt_ref.clone()),
+                    ("VLLM_LOOPED_NUM_PASSES".into(), "2".into()),
+                ];
+                let exe = managed_status.as_ref().and_then(|s| s.binary_path.clone());
                 notes.push(
-                    "Apple Silicon: use https://github.com/jasontitus/loopedqwen-next (MLX sidecar T=2) or vLLM 0.34+ / Strata with ckpt_final.safetensors."
+                    "Apple Silicon / CUDA: install isolated runtime with `wsp runtime install loopedqwen-next` (or Strata) for Looped-Qwen3.8-Flash-Next."
                         .into(),
                 );
                 let cmd = format!(
-                    "VLLM_LOOPED_CKPT=\"{sidecar_dir}/ckpt_final.safetensors\" vllm serve {base_str} --dtype bfloat16 --hf-overrides '{{\"architectures\":[\"LoopedQwen4ExpForCausalLM\"]}}'"
+                    "VLLM_LOOPED_CKPT={ckpt_ref:?} VLLM_LOOPED_NUM_PASSES=2 {}",
+                    format_cmd(
+                        if exe.is_some() {
+                            "vllm-looped-next"
+                        } else {
+                            "vllm"
+                        },
+                        &a
+                    )
                 );
-                (
-                    None,
-                    Vec::new(),
-                    cmd,
-                    "https://github.com/jasontitus/loopedqwen-next".to_owned(),
-                )
+                let hint = managed_status
+                    .as_ref()
+                    .map(|s| s.recommended_command.clone())
+                    .unwrap_or_else(|| "wsp runtime install loopedqwen-next".to_owned());
+                (exe, a, env_vars, cmd, hint)
             } else {
                 let a = vec![
                     "serve".into(),
@@ -919,35 +1028,64 @@ pub fn plan_launch(
                     "--loop-depth".into(),
                     "3".into(),
                 ];
+                let exe = managed_status.as_ref().and_then(|s| s.binary_path.clone());
                 notes.push(format!(
-                    "Apple Silicon (sushi v1.9.1+): sushi serve --model <cooler-pack> --loop {sidecar_dir} --loop-depth 3"
+                    "Apple Silicon (sushi v1.9.1+): `wsp runtime install sushi` (or `brew install beamivalice/tap/sushi`), then run with --loop {sidecar_dir} --loop-depth 3"
                 ));
                 let cmd = format_cmd("sushi", &a);
-                (
-                    find_in_path("sushi"),
-                    a,
-                    cmd,
-                    "https://github.com/beamivalice/sushi (v1.9.1+)".to_owned(),
-                )
+                let hint = managed_status
+                    .as_ref()
+                    .map(|s| s.recommended_command.clone())
+                    .unwrap_or_else(|| {
+                        "wsp runtime install sushi  (or: brew install beamivalice/tap/sushi)"
+                            .to_owned()
+                    });
+                (exe, a, Vec::new(), cmd, hint)
             }
         } else if let Some(ckpt) = vllm_ckpt {
             let ckpt_ref = format!("{sidecar_dir}/{}", ckpt.name);
+            let a = vec![
+                "serve".into(),
+                base_str.clone(),
+                "--dtype".into(),
+                "bfloat16".into(),
+                "--hf-overrides".into(),
+                "{\"architectures\":[\"LoopedQwen3_5ForCausalLM\"]}".into(),
+            ];
+            let env_vars = vec![
+                ("VLLM_LOOPED_CKPT".into(), ckpt_ref.clone()),
+                ("VLLM_LOOPED_NUM_PASSES".into(), "3".into()),
+            ];
+            let exe = managed_status.as_ref().and_then(|s| s.binary_path.clone());
             notes.push(
-                "Runs on CUDA via zero-fork vLLM plugin (`vllm_looped_qwen38`) or on Apple Silicon via `mlx-serve` plugin: https://github.com/jasontitus/loopedqwen"
+                "Runs on CUDA via isolated zero-fork vLLM plugin (`wsp runtime install vllm-looped-qwen38`) or on Apple Silicon via `mlx-serve` plugin: https://github.com/jasontitus/loopedqwen"
                     .into(),
             );
             let cmd = format!(
-                "VLLM_LOOPED_CKPT={ckpt_ref:?} vllm serve {base_str} --dtype bfloat16 --hf-overrides '{{\"architectures\":[\"LoopedQwen3_5ForCausalLM\"]}}'"
+                "VLLM_LOOPED_CKPT={ckpt_ref:?} VLLM_LOOPED_NUM_PASSES=3 {}",
+                format_cmd(
+                    if exe.is_some() {
+                        "vllm-looped-qwen38"
+                    } else {
+                        "vllm"
+                    },
+                    &a
+                )
             );
+            let hint = managed_status
+                .as_ref()
+                .map(|s| s.recommended_command.clone())
+                .unwrap_or_else(|| "wsp runtime install vllm-looped-qwen38".to_owned());
+            (exe, a, env_vars, cmd, hint)
+        } else {
+            let cmd = format!("# Load sidecar files from {sidecar_dir} with a compatible runtime");
             (
                 None,
                 Vec::new(),
+                Vec::new(),
                 cmd,
-                "https://github.com/jasontitus/loopedqwen".to_owned(),
+                engine.install_hint().to_owned(),
             )
-        } else {
-            let cmd = format!("# Load sidecar files from {sidecar_dir} with a compatible runtime");
-            (None, Vec::new(), cmd, engine.install_hint().to_owned())
         };
 
         return LaunchPlan {
@@ -956,11 +1094,13 @@ pub fn plan_launch(
             install_hint,
             executable,
             args,
+            env,
             display_command,
             base_path: base_path.map(Path::to_path_buf),
             patched_model_path: patched_model_path.map(Path::to_path_buf),
             adapter_path: adapter_path.map(Path::to_path_buf),
             requires_custom_runtime: true,
+            managed_runtime_id,
             runtime_warning: Some(warning),
             notes,
         };
@@ -1133,11 +1273,13 @@ pub fn plan_launch(
         install_hint: engine.install_hint().to_owned(),
         executable,
         args,
+        env: Vec::new(),
         display_command,
         base_path: base_path.map(Path::to_path_buf),
         patched_model_path: patched_model_path.map(Path::to_path_buf),
         adapter_path: adapter_path.map(Path::to_path_buf),
         requires_custom_runtime: false,
+        managed_runtime_id: None,
         runtime_warning: None,
         notes,
     }

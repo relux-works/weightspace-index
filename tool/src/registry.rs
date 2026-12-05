@@ -183,6 +183,10 @@ impl AppPaths {
     pub fn patched_models_dir(&self) -> PathBuf {
         self.data_dir.join("patched")
     }
+
+    pub fn runtimes_dir(&self) -> PathBuf {
+        self.data_dir.join("runtimes")
+    }
 }
 
 pub fn home_dir() -> PathBuf {

@@ -132,22 +132,27 @@ function sidecarGuide(v: Version): RuntimeGuide {
     const requirement: RuntimeRequirement = {
       customRuntime: true,
       badge: "Requires llama.cpp-memt fork",
-      summary: "Stock llama.cpp loads Qwen3.8-27B as a plain model without activating MemT memory. You must run the patched fork kabedayo/llama.cpp-memt with --memt (prebuilt Linux/Windows CUDA zips available or build from source).",
-      supported: ["kabedayo/llama.cpp-memt (--memt, Linux/Windows CUDA or source build)"],
+      summary: "Stock llama.cpp loads Qwen3.8-27B as a plain model without activating MemT memory. Install the isolated fork (`wsp runtime install llama-cpp-memt` or `brew install relux-works/tap/llama-cpp-memt`) as `llama-server-memt` — stock `llama-server` is never overwritten.",
+      supported: ["llama-server-memt via relux-works/tap/llama-cpp-memt or kabedayo/llama.cpp-memt (--memt)"],
       unsupported: ["Stock llama.cpp", "Ollama", "LM Studio", "Plain PEFT / Transformers"],
     };
     const tabs: RuntimeTab[] = [{
       name: "llama.cpp-memt (fork)",
       docs: "https://github.com/kabedayo/llama.cpp-memt",
-      note: "Run with the patched llama.cpp-memt binary (not stock llama.cpp), then open http://127.0.0.1:8080/memt. Memory persists in state.gguf across restarts.",
-      setupLabel: "Build kabedayo/llama.cpp-memt (or grab prebuilt CUDA zips from HF)",
+      note: "Runs as isolated `llama-server-memt` (coexists safely alongside stock `llama-server`), then open http://127.0.0.1:8080/memt. Memory persists in state.gguf across restarts.",
+      setupLabel: "Install isolated llama-server-memt (explicit consent via wsp, Homebrew, or source)",
       setup: [
+        "# Recommended (isolated, never overwrites stock llama-server):",
+        "wsp runtime install llama-cpp-memt",
+        "# Or via Homebrew (audited fork relux-works/llama.cpp-memt @ 60a5fc4429):",
+        "brew install relux-works/tap/llama-cpp-memt",
+        "# Or build upstream CUDA from source:",
         "git clone --depth 1 https://github.com/kabedayo/llama.cpp-memt.git",
-        "cmake -B llama.cpp-memt/build -S llama.cpp-memt -DGGML_CUDA=ON",
+        "cmake -B llama.cpp-memt/build -S llama.cpp-memt -DGGML_CUDA=ON -DLLAMA_USE_PREBUILT_UI=OFF",
         "cmake --build llama.cpp-memt/build --target llama-server -j",
       ].join("\n"),
       command: [
-        "./llama.cpp-memt/build/bin/llama-server -m ./Qwen3.8-27B-Q4_K_M.gguf \\",
+        "llama-server-memt -m ./Qwen3.8-27B-Q4_K_M.gguf \\",
         `  --memt ./${memtGguf.name} \\`,
         "  --memt-state-file ./state.gguf -ngl 99 -c 4096 --port 8080",
       ].join("\n"),
@@ -181,6 +186,8 @@ function sidecarGuide(v: Version): RuntimeGuide {
         name: "sushi",
         docs: "https://github.com/jasontitus/dsv41-loop-eval",
         note: "Apple Silicon runner (beamivalice/sushi with STQ-1.75bpw or STQ-2.7bpw packs, macOS 26.2+). Base weights remain frozen.",
+        setupLabel: "Install sushi via wsp or Homebrew (Apple Silicon)",
+        setup: "wsp runtime install sushi\n# Or directly via Homebrew:\nbrew install beamivalice/tap/sushi",
         prepare,
         command: [
           "sushi --serve \\",
@@ -193,8 +200,8 @@ function sidecarGuide(v: Version): RuntimeGuide {
         name: "vLLM (dsv41_loop)",
         docs: "https://github.com/jasontitus/dsv41-loop-eval",
         note: "Requires vLLM >= 0.34.1rc1 and the zero-fork dsv41_loop plugin (4× 94GB+ GPUs or 8× H100). Does not use --enable-lora.",
-        setupLabel: "Install the zero-fork dsv41_loop vLLM plugin",
-        setup: "git clone --depth 1 https://github.com/jasontitus/dsv41-loop-eval.git\n# Or run the turnkey installer: https://github.com/jasontitus/dsv41-loop-eval",
+        setupLabel: "Install isolated dsv41_loop vLLM plugin (never mutates system vLLM)",
+        setup: "wsp runtime install dsv41-loop\n# Or manual clone: git clone --depth 1 https://github.com/jasontitus/dsv41-loop-eval.git",
         prepare,
         command: [
           `DSV41_LOOP_DIR=${dir} \\`,
@@ -247,6 +254,8 @@ function sidecarGuide(v: Version): RuntimeGuide {
         name: "sushi",
         docs: "https://github.com/jasontitus/loopedqwen-next/blob/main/docs/SUSHI_QWEN4_35B.md",
         note: "Apple Silicon runner (sushi v1.9.1+) for Cooler packs (STQ or BF16). Base weights stay 100% frozen; attaches the sidecar at T=3 depth (or pass --loop-depth 2).",
+        setupLabel: "Install sushi via wsp or Homebrew (Apple Silicon)",
+        setup: "wsp runtime install sushi\n# Or directly via Homebrew:\nbrew install beamivalice/tap/sushi",
         prepare: prepareLines.join("\n"),
         command: `sushi serve --model <path-to-${v.patch.base.model}-cooler-pack> \\\n  --loop ${dir} --loop-depth 3`,
       });
@@ -302,10 +311,10 @@ function sidecarGuide(v: Version): RuntimeGuide {
       note: isFlashNext
         ? "Requires vLLM 0.34+ with jasontitus/loopedqwen-next plugin (or alesha-pro/Strata). Does not use --enable-lora."
         : "Requires official vLLM with the zero-fork vllm_looped_qwen38 plugin. Does not use --enable-lora.",
-      setupLabel: "Install the zero-fork looped-transformer vLLM plugin",
+      setupLabel: "Install isolated zero-fork looped-transformer vLLM plugin",
       setup: isFlashNext
-        ? 'pip install "git+https://github.com/jasontitus/loopedqwen-next.git"'
-        : 'pip install "git+https://github.com/jasontitus/loopedqwen.git#subdirectory=vllm_looped_qwen38"',
+        ? 'wsp runtime install loopedqwen-next\n# Or manual pip: pip install "git+https://github.com/jasontitus/loopedqwen-next.git"'
+        : 'wsp runtime install vllm-looped-qwen38\n# Or manual pip: pip install "git+https://github.com/jasontitus/loopedqwen.git#subdirectory=vllm_looped_qwen38"',
       prepare: prepareLines.join("\n"),
       command: vllmCmd,
     });

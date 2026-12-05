@@ -1,0 +1,59 @@
+{
+  "contract_version": 1,
+  "changelog": "Initial import of harness-hub/Inkling-2-Mini-codex-adapted (rank 32 PEFT) and its upstream F16 GGUF LoRA.",
+  "target_profile": "nvfp4",
+  "files": [
+    {
+      "name": "adapter_model.safetensors",
+      "role": "source",
+      "sha256": "e35567ab39e43dd2c1409e64ce5ec7238927a5d114cbc4e31b663c692273550c",
+      "size_bytes": 53507400,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "harness-hub/Inkling-2-Mini-codex-adapted",
+          "revision": "a82c463b5c7715d35baed9a9d58b155756c84ef5",
+          "path": "adapter_model.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "adapter_config.json",
+      "role": "source",
+      "sha256": "a84f0f3ebda595e925c5a2542ccdac1c4e2a274db5a62fcc60b492446e4ced91",
+      "size_bytes": 1147,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "harness-hub/Inkling-2-Mini-codex-adapted",
+          "revision": "a82c463b5c7715d35baed9a9d58b155756c84ef5",
+          "path": "adapter_config.json"
+        }
+      ]
+    },
+    {
+      "name": "Inkling-2-Mini-codex-adapted-lora-F16.gguf",
+      "role": "derived",
+      "sha256": "6d7a452b7aa31cc15392ab1b7251da7688bbff00300a2b70a7cac025dd914876",
+      "size_bytes": 26752000,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "harness-hub/Inkling-2-Mini-codex-adapted-GGUF",
+          "revision": "36204c34462f4f84d2fc55281b2de7dd9ecd0e82",
+          "path": "Inkling-2-Mini-codex-adapted-lora-F16.gguf"
+        }
+      ],
+      "derived_from": [
+        "e35567ab39e43dd2c1409e64ce5ec7238927a5d114cbc4e31b663c692273550c"
+      ],
+      "tool": {
+        "name": "llama.cpp convert_lora_to_gguf",
+        "version": "published-upstream"
+      }
+    }
+  ]
+}

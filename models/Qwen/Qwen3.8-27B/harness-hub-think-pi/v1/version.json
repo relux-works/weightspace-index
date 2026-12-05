@@ -1,0 +1,59 @@
+{
+  "contract_version": 1,
+  "changelog": "Initial import of harness-hub/Qwen3.8-27B-think-pi-adapted (rank 32 PEFT) and its upstream F16 GGUF LoRA.",
+  "target_profile": "bf16",
+  "files": [
+    {
+      "name": "adapter_model.safetensors",
+      "role": "source",
+      "sha256": "10018177004fd6cb66f0a053c80a3fb2be496628c917b8a3bdeefaaefc66453f",
+      "size_bytes": 637610624,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "harness-hub/Qwen3.8-27B-think-pi-adapted",
+          "revision": "1bf7759c39831f13b21a0801d72bbd4b10cdb43b",
+          "path": "adapter_model.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "adapter_config.json",
+      "role": "source",
+      "sha256": "601308a9a324c7d9664d6c76f8558dd11f65c6113c15cc0fa45fb7b5544e4357",
+      "size_bytes": 1195,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "harness-hub/Qwen3.8-27B-think-pi-adapted",
+          "revision": "1bf7759c39831f13b21a0801d72bbd4b10cdb43b",
+          "path": "adapter_config.json"
+        }
+      ]
+    },
+    {
+      "name": "Qwen3.8-27B-think-pi-adapted-lora-F16.gguf",
+      "role": "derived",
+      "sha256": "77653288798b9953fe681714edab2426b845f4d4a1dcb98b97721cdad7cb21a5",
+      "size_bytes": 318803808,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "harness-hub/Qwen3.8-27B-think-pi-adapted-GGUF",
+          "revision": "1a685f0af50af03a911e13d67e4ae8ea6ccb78db",
+          "path": "Qwen3.8-27B-think-pi-adapted-lora-F16.gguf"
+        }
+      ],
+      "derived_from": [
+        "10018177004fd6cb66f0a053c80a3fb2be496628c917b8a3bdeefaaefc66453f"
+      ],
+      "tool": {
+        "name": "llama.cpp convert_lora_to_gguf",
+        "version": "published-upstream"
+      }
+    }
+  ]
+}

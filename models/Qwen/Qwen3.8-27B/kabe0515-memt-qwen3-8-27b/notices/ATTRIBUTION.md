@@ -1,0 +1,5 @@
+# Attribution
+
+- **Sidecar author:** [`kabe0515`](https://huggingface.co/kabe0515) (GitHub [`kabedayo/llama.cpp-memt`](https://github.com/kabedayo/llama.cpp-memt)), published under Apache-2.0 across [`kabe0515/memt-Qwen3.8-27b-nf4`](https://huggingface.co/kabe0515/memt-Qwen3.8-27b-nf4/tree/bccd69397fc96b02ea2dc7d66ca34443ecad185c) (`step-01500` PyTorch safetensors source) and [`kabe0515/memt-Qwen3.8-27b-nf4-gguf`](https://huggingface.co/kabe0515/memt-Qwen3.8-27b-nf4-gguf/tree/9819ed9c19dfd0d1ca832fb4823f0cfdcf73d918) (`memt.gguf` GGUF conversion).
+- **Base model:** [`Qwen/Qwen3.8-27B`](https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0), Apache-2.0 (see [APACHE-2.0.txt](APACHE-2.0.txt)).
+- **Index submission:** Submitted by `ivanopcode` (`reluxworks`). No endorsement by `kabe0515` or Qwen is implied. Only safe-format weight and metadata files (`.safetensors`, `.json`, `.gguf`) are indexed; prebuilt `.zip` binaries and Python scripts from the upstream repositories are intentionally excluded under Rule 8.

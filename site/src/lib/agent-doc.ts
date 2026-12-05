@@ -91,6 +91,9 @@ function formatPatchSection(patch: Patch): string {
   }
 
   const guide = runtimeGuide(v);
+  if (guide.requirement?.customRuntime) {
+    lines.push(`- **Runtime requirement (not stock llama.cpp):** ${guide.requirement.badge} — ${guide.requirement.summary}`);
+  }
   if (guide.tabs.length > 0) {
     lines.push(`- **Supported runtimes:** ${guide.tabs.map((t) => t.name).join(", ")}`);
   }

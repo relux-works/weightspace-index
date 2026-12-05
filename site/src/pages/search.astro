@@ -65,6 +65,7 @@ const more = facets.filter((f) => !f.primary);
     import { matchesAll, queryWords } from "../lib/filter.ts";
     type Entry = {
       url: string; base: string; profile: string; slug: string; title: string; summary: string; formats: string[];
+      runtimeRequirement?: string;
       tags: string[]; license: string; authors: string[]; submitter: string; version: string; status: string;
       latest: boolean; benchmarks: string[]; evidence: string[]; terms: string; versionCount: number;
       results: { source: string; text: string; value?: string }[];
@@ -258,7 +259,13 @@ const more = facets.filter((f) => !f.primary);
           a.append(document.createTextNode(`${e.title} `), el("span", "muted", e.latest && e.versionCount > 1 ? `${e.version} · latest` : e.version));
           h.append(a);
           const sub = el("div", "row small muted result-facts");
-          sub.append(el("span", undefined, e.base), el("span", "tag", e.profile), el("span", undefined, `${e.formats.join(" + ")} · ${e.license}`), ...e.tags.map((t) => el("span", "tag", t)));
+          sub.append(
+            el("span", undefined, e.base),
+            el("span", "tag", e.profile),
+            el("span", undefined, `${e.formats.join(" + ")} · ${e.license}`),
+            ...(e.runtimeRequirement ? [el("span", "badge warn", e.runtimeRequirement)] : []),
+            ...e.tags.map((t) => el("span", "tag", t)),
+          );
           const note = matchNote(e, words);
           main.append(h, el("p", undefined, e.summary), sub, ...(note ? [note] : []));
           const meta = el("div", "meta");

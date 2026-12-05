@@ -1,0 +1,27 @@
+{
+  "contract_version": 1,
+  "title": "MemT v2 — Persistent Episodic Memory Sidecar",
+  "summary": "20.1 MiB MemT v2 list-ft sidecar GGUF over frozen Qwen4-35B-A3B (10 full-attention layers, ~5 MiB portable state file): 11/20 spot-20 recall on UD-IQ3_XXS and 3/3 memory-dependent coding after restart (vs 0/3 cleared). Requires Linux x86_64 + NVIDIA CUDA custom llama.cpp-qwen4-memt build — not stock llama.cpp.",
+  "kind": "sidecar",
+  "authors": [
+    {
+      "name": "kabe0515",
+      "url": "https://huggingface.co/kabe0515"
+    }
+  ],
+  "submitter": "ivanopcode",
+  "license": "Apache-2.0",
+  "tags": [
+    "memory",
+    "memt",
+    "episodic-memory",
+    "agent-memory",
+    "llama-cpp-memt"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "status": "active"
+    }
+  ]
+}

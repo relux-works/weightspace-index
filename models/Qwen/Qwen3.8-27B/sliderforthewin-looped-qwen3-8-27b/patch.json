@@ -1,0 +1,28 @@
+{
+  "contract_version": 1,
+  "title": "Looped-Qwen3.8-27B (v3.1 recurrent-depth sidecar)",
+  "summary": "240 MB gated-workspace recurrent-depth sidecar (62.8M params, 100% frozen Qwen3.8-27B base) looping layers 24-39 for T=2/3 passes: +6.3 pp LiveCodeBench v6 (80k, -52% tokens), +3.4 pp AIME 2024, +16.7 pp AIME 2025 (24k + LoopCD). Runs via zero-fork vLLM or mlx-serve plugins — not stock llama.cpp.",
+  "kind": "sidecar",
+  "authors": [
+    {
+      "name": "Jason Titus (sliderforthewin)",
+      "url": "https://huggingface.co/sliderforthewin"
+    }
+  ],
+  "submitter": "ivanopcode",
+  "license": "MIT",
+  "tags": [
+    "looped-transformer",
+    "recurrent-depth",
+    "reasoning",
+    "coding",
+    "vllm",
+    "mlx-serve"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "status": "active"
+    }
+  ]
+}

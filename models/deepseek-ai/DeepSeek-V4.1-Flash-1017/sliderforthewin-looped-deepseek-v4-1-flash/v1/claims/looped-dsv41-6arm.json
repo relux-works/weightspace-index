@@ -1,0 +1,69 @@
+{
+  "contract_version": 1,
+  "source": {
+    "url": "https://huggingface.co/sliderforthewin/Looped-DeepSeek-V4.1-Flash/blob/d5e365f06811171207f852a415678db3db4d2b28/README.md",
+    "title": "Looped DeepSeek-V4.1-Flash — Same-Engine 6-Arm Full-Precision Scoreboard"
+  },
+  "affiliation": "Jason Titus (sliderforthewin)",
+  "conditions": "Author-reported same-engine evaluation on vLLM + dsv41_loop (FULL_DECODE_ONLY CUDA Graphs, effort=high, temp=1.0, top_p=1.0, seed=42) comparing v4.1 Looped (T=3 + LoopCD omega=0.3) against Stock deepseek-ai/DeepSeek-V4.1-Flash-1017 (T=1, no LoRA).",
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0
+  },
+  "measures": [
+    {
+      "benchmark": "LiveCodeBench v6",
+      "name": "lcb53, 32k cap",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 79.2,
+      "patched": 84.9,
+      "better": "higher"
+    },
+    {
+      "benchmark": "LiveCodeBench v6",
+      "name": "hard45, 32k cap",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 75.6,
+      "patched": 82.2,
+      "better": "higher"
+    },
+    {
+      "benchmark": "LiveCodeBench v6",
+      "name": "lcb53, 64k uncapped (-37.4% med tok)",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 88.7,
+      "patched": 90.6,
+      "better": "higher"
+    },
+    {
+      "benchmark": "LiveCodeBench v6",
+      "name": "hard45, 64k uncapped",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 86.7,
+      "patched": 88.9,
+      "better": "higher"
+    },
+    {
+      "benchmark": "LiveCodeBench v6",
+      "name": "hard20_disjoint, 64k",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 80.0,
+      "patched": 90.0,
+      "better": "higher"
+    },
+    {
+      "benchmark": "Agentic19",
+      "name": "Repo Fixes (v4.1 T=3 + LoopCD)",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 15.8,
+      "patched": 26.3,
+      "better": "higher"
+    }
+  ]
+}

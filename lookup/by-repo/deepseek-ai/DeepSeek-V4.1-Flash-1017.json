@@ -1,0 +1,11 @@
+{
+  "contract_version": 1,
+  "matches": [
+    {
+      "base": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "profiles": [
+        "mxfp4"
+      ]
+    }
+  ]
+}

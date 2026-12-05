@@ -1,0 +1,59 @@
+{
+  "contract_version": 1,
+  "source": {
+    "url": "https://huggingface.co/sliderforthewin/Looped-Qwen3.8-Flash-Next/blob/a54edcdd16e8336bb41bb128c9a1451f8b56bc1b/README.md",
+    "title": "Looped Qwen3.8-Flash-Next — 336-Problem Paired Greedy Scorecard"
+  },
+  "affiliation": "Jason Titus (sliderforthewin)",
+  "conditions": "Author-reported paired greedy evaluation (temperature=0.0) comparing Merged Adapter (ckpt_final, T=2; T=3 noted for Direct52) against Stock Qwen/Qwen3.8-Flash-Next-FP8 (T=1) across 336 problems.",
+  "sampling": {
+    "temperature": 0.0
+  },
+  "measures": [
+    {
+      "benchmark": "AIME 2025",
+      "name": "n=30, <think> @ 24k (-31.5% tok)",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 63.33,
+      "patched": 86.67,
+      "better": "higher"
+    },
+    {
+      "benchmark": "LiveCodeBench v6",
+      "name": "n=40, <think> @ 24k (-38.3% tok)",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 57.5,
+      "patched": 80.0,
+      "better": "higher"
+    },
+    {
+      "benchmark": "GPQA-Diamond",
+      "name": "n=50, <think> @ 24k (-36.0% tok)",
+      "metric": "Accuracy",
+      "unit": "%",
+      "baseline": 80.0,
+      "patched": 92.0,
+      "better": "higher"
+    },
+    {
+      "benchmark": "HumanEval+",
+      "name": "Direct, n=164 @ 2k (-11.3% tok)",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 95.12,
+      "patched": 93.9,
+      "better": "higher"
+    },
+    {
+      "benchmark": "LCB Medium Direct52",
+      "name": "Direct, n=52 @ 4k, T=3 (-67.4% tok)",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 55.77,
+      "patched": 55.77,
+      "better": "higher"
+    }
+  ]
+}

@@ -429,6 +429,158 @@
     {
       "authors": [
         {
+          "name": "kabe0515",
+          "url": "https://huggingface.co/kabe0515"
+        }
+      ],
+      "kind": "sidecar",
+      "latest": 1,
+      "license": "Apache-2.0",
+      "slug": "kabe0515-memt-qwen3-8-27b",
+      "submitter": "ivanopcode",
+      "summary": "160 MB dynamic memory-block sidecar (41.7M params, 100% frozen Qwen3.8-27B base) that commits facts into a portable 16.8 MB state file across server restarts (81.5% held-out dev-200 recall). Requires kabedayo/llama.cpp-memt fork — not stock llama.cpp.",
+      "tags": [
+        "memory",
+        "memt",
+        "episodic-memory",
+        "fast-weights",
+        "llama-cpp-memt"
+      ],
+      "title": "MemT v2 — Persistent Episodic Memory Sidecar",
+      "versions": [
+        {
+          "assessments": [],
+          "changelog": "Initial import of MemT v2.0 step-01500 for Qwen3.8-27B (safetensors + metadata from kabe0515/memt-Qwen3.8-27b-nf4 @ bccd693 and matching GGUF sidecar memt.gguf from kabe0515/memt-Qwen3.8-27b-nf4-gguf @ 9819ed9).",
+          "files": [
+            {
+              "format": "safetensors",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "memtv2.safetensors",
+                  "repo_id": "kabe0515/memt-Qwen3.8-27b-nf4",
+                  "repo_type": "model",
+                  "revision": "bccd69397fc96b02ea2dc7d66ca34443ecad185c"
+                }
+              ],
+              "name": "memtv2.safetensors",
+              "role": "source",
+              "sha256": "2315b42f3f3256cf6629aef189ea0dc4a1fa49517689e4e3576298f11477d23d",
+              "size_bytes": 167014096
+            },
+            {
+              "format": "json",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "memtv2_ckpt.json",
+                  "repo_id": "kabe0515/memt-Qwen3.8-27b-nf4",
+                  "repo_type": "model",
+                  "revision": "bccd69397fc96b02ea2dc7d66ca34443ecad185c"
+                }
+              ],
+              "name": "memtv2_ckpt.json",
+              "role": "source",
+              "sha256": "f630a80ac04f495acdceedc36ce2645cfcad43db81845510cceb64f186ee9ea6",
+              "size_bytes": 479
+            },
+            {
+              "derived_from": [
+                "2315b42f3f3256cf6629aef189ea0dc4a1fa49517689e4e3576298f11477d23d"
+              ],
+              "format": "gguf",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "memt.gguf",
+                  "repo_id": "kabe0515/memt-Qwen3.8-27b-nf4-gguf",
+                  "repo_type": "model",
+                  "revision": "9819ed9c19dfd0d1ca832fb4823f0cfdcf73d918"
+                }
+              ],
+              "name": "memt.gguf",
+              "role": "derived",
+              "sha256": "bae876379b49422ab2bcf47c23cb211e9b053a966ba1614d491adb0d384bc97f",
+              "size_bytes": 167006048
+            }
+          ],
+          "runs": [],
+          "status": "active",
+          "target_profile": "bf16",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "authors": [
+        {
+          "name": "Jason Titus (sliderforthewin)",
+          "url": "https://huggingface.co/sliderforthewin"
+        }
+      ],
+      "kind": "sidecar",
+      "latest": 1,
+      "license": "MIT",
+      "slug": "sliderforthewin-looped-qwen3-8-27b",
+      "submitter": "ivanopcode",
+      "summary": "240 MB gated-workspace recurrent-depth sidecar (62.8M params, 100% frozen Qwen3.8-27B base) looping layers 24-39 for T=2/3 passes: +6.3 pp LiveCodeBench v6 (80k, -52% tokens), +3.4 pp AIME 2024, +16.7 pp AIME 2025 (24k + LoopCD). Runs via zero-fork vLLM or mlx-serve plugins — not stock llama.cpp.",
+      "tags": [
+        "looped-transformer",
+        "recurrent-depth",
+        "reasoning",
+        "coding",
+        "vllm",
+        "mlx-serve"
+      ],
+      "title": "Looped-Qwen3.8-27B (v3.1 recurrent-depth sidecar)",
+      "versions": [
+        {
+          "assessments": [],
+          "changelog": "Initial import of sliderforthewin/Looped-Qwen3.8-27B v3.1 default checkpoint (rev 689aa0f): 240 MB gated-workspace sidecar (v3.1/ckpt_200.safetensors + json).",
+          "files": [
+            {
+              "format": "safetensors",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "v3.1/ckpt_200.safetensors",
+                  "repo_id": "sliderforthewin/Looped-Qwen3.8-27B",
+                  "repo_type": "model",
+                  "revision": "689aa0f7a9ed2e07dae9e56843da45991111a3fa"
+                }
+              ],
+              "name": "ckpt_200.safetensors",
+              "role": "source",
+              "sha256": "f2f8e31f596384ce7ce04aba43aac76d0215a3db48dd9e9393b0cf42fd1ec1f6",
+              "size_bytes": 251489886
+            },
+            {
+              "format": "json",
+              "locators": [
+                {
+                  "kind": "hf",
+                  "path": "v3.1/ckpt_200.json",
+                  "repo_id": "sliderforthewin/Looped-Qwen3.8-27B",
+                  "repo_type": "model",
+                  "revision": "689aa0f7a9ed2e07dae9e56843da45991111a3fa"
+                }
+              ],
+              "name": "ckpt_200.json",
+              "role": "source",
+              "sha256": "01e3d0977358d94aa873de978c932cde40e03293b8e870198fc62dff068d61fb",
+              "size_bytes": 528
+            }
+          ],
+          "runs": [],
+          "status": "active",
+          "target_profile": "bf16",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "authors": [
+        {
           "name": "SuperQwen",
           "url": "https://huggingface.co/superqwen"
         }

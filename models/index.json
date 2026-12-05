@@ -4,7 +4,9 @@
     "LiquidAI/LFM3-1.7B",
     "Qwen/Qwen3.5-0.8B",
     "Qwen/Qwen3.8-27B",
+    "Qwen/Qwen3.8-Flash-Next",
     "Qwen/Qwen4-35B-A3B",
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017",
     "openai/gpt-oss-20b",
     "thinkingmachines/Inkling-2-Mini",
     "webAI-Official/TwIL-8B"

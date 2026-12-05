@@ -822,6 +822,15 @@ fn render_patches(f: &mut Frame, area: ratatui::layout::Rect, app: &TuiApp) {
             p.format_badges().join(", "),
             human_bytes(p.total_bytes())
         )));
+        if let Some(req) = p.runtime_requirement() {
+            lines.push(Line::from(""));
+            lines.push(Line::from(Span::styled(
+                format!("⚠ {req}"),
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::BOLD),
+            )));
+        }
         if let Some(ref local) = row.local_base {
             lines.push(Line::from(Span::styled(
                 format!("Local base: {}", local.display()),
@@ -882,6 +891,16 @@ fn render_prepare(f: &mut Frame, area: ratatui::layout::Rect, app: &TuiApp) {
         Line::from(""),
     ];
 
+    if let Some(req) = p.runtime_requirement() {
+        lines.push(Line::from(Span::styled(
+            format!("⚠ {req}"),
+            Style::default()
+                .fg(Color::Yellow)
+                .add_modifier(Modifier::BOLD),
+        )));
+        lines.push(Line::from(""));
+    }
+
     if let Some(ref base) = app.base_path {
         lines.push(Line::from(Span::styled(
             format!("✓ Base model ready locally: {}", base.display()),
@@ -940,7 +959,9 @@ fn render_ready(f: &mut Frame, area: ratatui::layout::Rect, app: &TuiApp) {
         .constraints([Constraint::Length(6), Constraint::Min(6)])
         .split(area);
 
-    let launch_label = if plan.engine_installed {
+    let launch_label = if plan.requires_custom_runtime && plan.executable.is_none() {
+        "[1] Show specialized runtime guide + exact launch command (not stock llama.cpp)".to_owned()
+    } else if plan.engine_installed {
         format!(
             "[1] Launch {} with recommended parameters",
             plan.engine.label()
@@ -954,7 +975,7 @@ fn render_ready(f: &mut Frame, area: ratatui::layout::Rect, app: &TuiApp) {
     let choices = vec![
         ListItem::new(Line::from(launch_label)),
         ListItem::new(Line::from(
-            "[2] Print absolute paths to patched model / LoRA adapter (for advanced users)",
+            "[2] Print absolute paths to downloaded artifacts (for advanced users)",
         )),
     ];
     let mut state = ListState::default();
@@ -970,6 +991,15 @@ fn render_ready(f: &mut Frame, area: ratatui::layout::Rect, app: &TuiApp) {
     f.render_stateful_widget(menu, rows[0], &mut state);
 
     let mut info = Vec::new();
+    if let Some(ref warn) = plan.runtime_warning {
+        info.push(Line::from(Span::styled(
+            format!("⚠ {warn}"),
+            Style::default()
+                .fg(Color::Yellow)
+                .add_modifier(Modifier::BOLD),
+        )));
+        info.push(Line::from(""));
+    }
     if let Some(ref b) = plan.base_path {
         info.push(Line::from(format!("Base model:    {}", b.display())));
     }
@@ -980,8 +1010,13 @@ fn render_ready(f: &mut Frame, area: ratatui::layout::Rect, app: &TuiApp) {
         )));
     }
     if let Some(ref ad) = plan.adapter_path {
+        let label = if plan.requires_custom_runtime {
+            "Sidecar dir:  "
+        } else {
+            "LoRA adapter: "
+        };
         info.push(Line::from(Span::styled(
-            format!("LoRA adapter:  {}", ad.display()),
+            format!("{label} {}", ad.display()),
             Style::default().fg(Color::Green),
         )));
     }

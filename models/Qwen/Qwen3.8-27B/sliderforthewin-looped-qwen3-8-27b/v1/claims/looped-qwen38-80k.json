@@ -1,0 +1,92 @@
+{
+  "contract_version": 1,
+  "source": {
+    "url": "https://huggingface.co/sliderforthewin/Looped-Qwen3.8-27B/blob/689aa0f7a9ed2e07dae9e56843da45991111a3fa/README.md",
+    "title": "Looped Qwen3.8-27B Official 80k Public Benchmark Scorecard (EvalScope + EvalPlus)"
+  },
+  "affiliation": "Jason Titus (sliderforthewin)",
+  "conditions": "Author-reported paired evaluation against Qwen/Qwen3.8-27B Base (T=1). Thinking suites use temp=1.0, top_p=0.95, top_k=20, reasoning_effort=xhigh, max_tokens=81,920 (24k subset where noted); EvalPlus Direct uses greedy decoding (temp=0.0). Both positive gains and the 80k GPQA Diamond delta are recorded verbatim.",
+  "measures": [
+    {
+      "benchmark": "LiveCodeBench v6",
+      "name": "n=175, 80k, T=3 unguided (-52.1% tok)",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 72.6,
+      "patched": 78.9,
+      "better": "higher"
+    },
+    {
+      "benchmark": "LiveCodeBench v6",
+      "name": "n=60, 64k, v3.1 T=2",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 73.3,
+      "patched": 85.0,
+      "better": "higher"
+    },
+    {
+      "benchmark": "AIME 2024",
+      "name": "n=30, 80k, T=2/T=3 (-52.8% tok)",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 93.3,
+      "patched": 96.7,
+      "better": "higher"
+    },
+    {
+      "benchmark": "AIME 2025",
+      "name": "n=30, 24k, v3.1 T=3 + LoopCD (-49.1% tok)",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 73.3,
+      "patched": 90.0,
+      "better": "higher"
+    },
+    {
+      "benchmark": "MMLU-Pro",
+      "name": "n=500, 80k, T=3 (-68.2% tok)",
+      "metric": "Accuracy",
+      "unit": "%",
+      "baseline": 82.2,
+      "patched": 83.2,
+      "better": "higher"
+    },
+    {
+      "benchmark": "MBPP+",
+      "name": "Direct, n=378, greedy, T=2",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 77.5,
+      "patched": 79.6,
+      "better": "higher"
+    },
+    {
+      "benchmark": "HumanEval+",
+      "name": "Direct, n=164, greedy, T=2",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 79.9,
+      "patched": 81.7,
+      "better": "higher"
+    },
+    {
+      "benchmark": "HumanEval+",
+      "name": "Think, n=164, greedy, T=3 (-65.9% tok)",
+      "metric": "Pass@1",
+      "unit": "%",
+      "baseline": 81.7,
+      "patched": 82.9,
+      "better": "higher"
+    },
+    {
+      "benchmark": "GPQA Diamond",
+      "name": "n=198, 80k, T=3 unguided (-73.5% tok)",
+      "metric": "Accuracy",
+      "unit": "%",
+      "baseline": 86.9,
+      "patched": 82.3,
+      "better": "higher"
+    }
+  ]
+}

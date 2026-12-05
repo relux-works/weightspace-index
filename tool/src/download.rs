@@ -95,8 +95,11 @@ pub fn select_artifacts<'a>(
             .files
             .iter()
             .filter(|f| {
-                f.role == "source"
-                    && (f.name.ends_with(".safetensors") || f.name.ends_with(".json"))
+                (f.role == "source"
+                    && (f.name.ends_with(".safetensors")
+                        || f.name.ends_with(".json")
+                        || f.name.to_ascii_lowercase().ends_with(".gguf")))
+                    || (f.role == "derived" && f.name.to_ascii_lowercase().ends_with(".gguf"))
             })
             .collect()
     };
@@ -137,6 +140,12 @@ pub fn select_artifacts<'a>(
         }
         PullFormat::Auto => {
             if patch.kind == "sidecar" {
+                if prefer_gguf {
+                    let g = pick_gguf();
+                    if !g.is_empty() {
+                        return g;
+                    }
+                }
                 let s = pick_sidecar();
                 if !s.is_empty() {
                     return s;

@@ -102,5 +102,52 @@ test("unknown sidecar files stay downloadable without fabricating runtime comman
   } as unknown as Version;
   const guide = runtimeGuide(v);
   assert.equal(guide.download?.name, "custom_sidecar.safetensors");
+  assert.equal(guide.requirement?.customRuntime, true);
   assert.deepEqual(guide.tabs, []);
+});
+test("MemT Qwen3.8-27B sidecar warns against stock llama.cpp and emits llama.cpp-memt recipe", () => {
+  const v = {
+    patch: { kind: "sidecar", slug: "kabe0515-memt-qwen3-8-27b", base: { address: "Qwen/Qwen3.8-27B", model: "Qwen3.8-27B" } },
+    profile: { id: "bf16", source, files: [{ path: "model.safetensors" }] },
+    label: "v1",
+    files: [file("memtv2.safetensors"), file("memtv2_ckpt.json"), { ...file("memt.gguf"), role: "derived" }],
+  } as unknown as Version;
+  const guide = runtimeGuide(v);
+  assert.equal(guide.download?.name, "memt.gguf");
+  assert.equal(guide.requirement?.customRuntime, true);
+  assert.match(guide.requirement!.badge, /llama\.cpp-memt/);
+  assert.deepEqual(guide.tabs.map(t => t.name), ["llama.cpp-memt (fork)"]);
+  assert.match(guide.tabs[0].command, /--memt \.\/memt\.gguf/);
+  assert.ok(!/--lora/.test(guide.tabs[0].command));
+});
+test("MemT Qwen4-35B-A3B sidecar warns about Linux CUDA custom build", () => {
+  const v = {
+    patch: { kind: "sidecar", slug: "kabe0515-memt-qwen4-35b-a3b", base: { address: "Qwen/Qwen4-35B-A3B", model: "Qwen4-35B-A3B" } },
+    profile: { id: "bf16", source, files: [{ path: "model.safetensors" }] },
+    label: "v1",
+    files: [file("memt-qwen4-35b-listft-step1450.gguf")],
+  } as unknown as Version;
+  const guide = runtimeGuide(v);
+  assert.equal(guide.download?.name, "memt-qwen4-35b-listft-step1450.gguf");
+  assert.equal(guide.requirement?.customRuntime, true);
+  assert.match(guide.requirement!.badge, /Linux CUDA/);
+  assert.deepEqual(guide.tabs.map(t => t.name), ["llama.cpp-memt (Linux CUDA)"]);
+});
+test("Looped DeepSeek-V4.1-Flash sidecar emits sushi and vLLM dsv41_loop recipes", () => {
+  const v = {
+    patch: { kind: "sidecar", slug: "sliderforthewin-looped-deepseek-v4-1-flash", base: { address: "deepseek-ai/DeepSeek-V4.1-Flash-1017", model: "DeepSeek-V4.1-Flash-1017" } },
+    profile: { id: "mxfp4", source: { repo_id: "deepseek-ai/DeepSeek-V4.1-Flash-1017", revision: "08c8" }, files: [{ path: "model.safetensors" }] },
+    label: "v1",
+    files: [
+      file("entry.safetensors"), file("loop.json"),
+      file("core_adapter.safetensors"), file("core_adapter_config.json"),
+      file("coda_adapter.safetensors"), file("coda_adapter_config.json"),
+    ],
+  } as unknown as Version;
+  const guide = runtimeGuide(v);
+  assert.equal(guide.requirement?.customRuntime, true);
+  assert.deepEqual(guide.tabs.map(t => t.name), ["sushi", "vLLM (dsv41_loop)"]);
+  assert.match(guide.tabs[0].prepare!, /core\/adapter\.safetensors/);
+  assert.match(guide.tabs[1].command, /DSV41_LOOP_DIR=/);
+  assert.ok(!guide.tabs.some(t => /--enable-lora/.test(t.command)));
 });

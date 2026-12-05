@@ -1,0 +1,67 @@
+{
+  "contract_version": 1,
+  "changelog": "Initial import of sliderforthewin/Looped-Qwen3.8-Flash-Next (rev a54edcd): 131.8 MB MLX T=2 sidecar and 268 MB unified vLLM/Strata alesha_v3 checkpoint.",
+  "target_profile": "fp8",
+  "files": [
+    {
+      "name": "loop_adapter_mlx.safetensors",
+      "role": "source",
+      "sha256": "b5840135e53b4d6e1f17f0a5d2dd9b1858f1de17202a51076fc797ebe09e04f7",
+      "size_bytes": 131773408,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen3.8-Flash-Next",
+          "revision": "a54edcdd16e8336bb41bb128c9a1451f8b56bc1b",
+          "path": "mlx/default_t2/loop_adapter_mlx.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "loop_adapter_mlx.json",
+      "role": "source",
+      "sha256": "95bc8c86b1dd72d8fb5d5235942632fd90710130df51a76e0e9495b13ad263a7",
+      "size_bytes": 838,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen3.8-Flash-Next",
+          "revision": "a54edcdd16e8336bb41bb128c9a1451f8b56bc1b",
+          "path": "mlx/default_t2/loop_adapter_mlx.json"
+        }
+      ]
+    },
+    {
+      "name": "ckpt_final.safetensors",
+      "role": "source",
+      "sha256": "43d88b48fac6721978301cb424fdf7fffc5617653df03fd211b2a4fa467aca81",
+      "size_bytes": 280990760,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen3.8-Flash-Next",
+          "revision": "a54edcdd16e8336bb41bb128c9a1451f8b56bc1b",
+          "path": "ckpt_final.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "ckpt_final.json",
+      "role": "source",
+      "sha256": "b456965c35dcf15d9330eb2aafbd81dbe297bd7e0803e3c0b5e1231e9c89282e",
+      "size_bytes": 920,
+      "locators": [
+        {
+          "kind": "hf",
+          "repo_type": "model",
+          "repo_id": "sliderforthewin/Looped-Qwen3.8-Flash-Next",
+          "revision": "a54edcdd16e8336bb41bb128c9a1451f8b56bc1b",
+          "path": "ckpt_final.json"
+        }
+      ]
+    }
+  ]
+}

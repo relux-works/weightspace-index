@@ -10,14 +10,16 @@ const matrix = { rows: side, cols: side, seed: 3, edited, gapRatio: .2, class: "
 <section class="home-band subtle" id="patch-vs-lora" aria-labelledby="format-heading">
   <div class="wrap comparison">
     <div class="format-copy">
-      <h2 id="format-heading">Patch vs LoRA</h2>
+      <h2 id="format-heading">Patch, LoRA &amp; Sidecar</h2>
       <dl>
         <dt>Direct replacement</dt>
         <dd>Patch once with <code>weightspace</code>, then run the copy as usual.</dd>
         <dt>LoRA adapter</dt>
-        <dd>Load the adapter in a compatible runtime.</dd>
+        <dd>Load the adapter dynamically in a standard runtime.</dd>
+        <dt>Architectural sidecar</dt>
+        <dd>Keep base weights 100% frozen and attach loop or memory modules via a compatible runtime (or isolated <code>wsp runtime install</code>).</dd>
       </dl>
-      <a class="text-link" href={href("how-it-works/")}>Explore how the formats work <Arrow /></a>
+      <a class="text-link" href={href("how-it-works/")}>Explore how all three formats work <Arrow /></a>
     </div>
     <div class="format-diagram" data-crossfade>
       <div class="equation" role="img" aria-label="Illustration of a base weight matrix and the edited matrix. Three columns change. Two low-rank factors represent the same change in this example.">

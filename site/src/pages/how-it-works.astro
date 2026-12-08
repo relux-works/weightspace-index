@@ -1,6 +1,7 @@
 ---
 // How a weight patch changes a model, for a reader who has never seen one: one
-// weight traced through both patch forms, the trade-offs between them, and what a
+// weight traced through replacement and LoRA, plus architectural sidecars that
+// leave base weights frozen, the trade-offs between all three forms, and what a
 // patch is not. Matrices are illustrative; the size calculator and the featured
 // result read the index.
 import Arrow from "../components/Arrow.astro";
@@ -85,12 +86,12 @@ const sizeBars = sizeRows.map(row => {
 // the same height as the LoRA factor, so both cards line up.
 const windowCells = patched.map(row => row.slice(0, 8));
 ---
-<Page title="How it works" nav="learn" description="How a weight patch changes a model's weights, and why the index ships each patch both as a direct replacement and as a LoRA adapter.">
+<Page title="How it works" nav="learn" description="How weight patches work across all three indexed formats: direct bit-exact replacements, native LoRA adapters, and architectural sidecars.">
   <article class="article wrap" aria-labelledby="article-title">
     <header class="intro">
       <h1 id="article-title">How a weight patch works</h1>
       <p class="lede">
-        Instead of downloading four 54 GB fine-tunes (~216 GB) for four coding agents, download one base model once and swap small verified weight patches (~0.3–0.6 GB LoRAs or megabyte sparse replacements). Here is how a patch changes a model and why the index ships two forms.
+        Instead of downloading four 54 GB fine-tunes (~216 GB) for four coding agents, download one base model once and swap small verified patches (~20–600 MB LoRAs, megabyte sparse replacements, or frozen-base architectural sidecars). Here is how the index's three formats work.
       </p>
     </header>
 
@@ -128,7 +129,7 @@ const windowCells = patched.map(row => row.slice(0, 8));
       <figcaption>The outlined weight, {position}, in an example matrix. Red marks the weights this patch edits.</figcaption>
     </figure>
 
-    <p class="bridge">The index ships that same edit in two forms. Each one stores the change differently.</p>
+    <p class="bridge">For edits to existing weight matrices, the index ships two formats. A third format — architectural sidecars — leaves base weights 100% frozen.</p>
 
     <section class="form" aria-labelledby="replacement-heading">
       <h2 id="replacement-heading">Direct replacement: store the new value</h2>
@@ -159,14 +160,34 @@ const windowCells = patched.map(row => row.slice(0, 8));
       </ol>
     </section>
 
-    <p class="bridge">Both forms describe the same edit. The next section explains why we publish both.</p>
+    <p class="bridge">What if a capability change does not just nudge existing matrices, but adds recurrence or persistent memory? That is where the third indexed format comes in.</p>
+
+    <section class="form" id="sidecar" aria-labelledby="sidecar-heading">
+      <h2 id="sidecar-heading">Architectural sidecar: keep base weights frozen, extend the forward pass</h2>
+      <p>
+        A sidecar stores compact auxiliary weights (~20–240 MB in safe <code>.safetensors</code> + <code>.json</code> or <code>.gguf</code>) alongside a completely untouched base model. Instead of computing <code>W + ΔW</code>, a compatible runtime plugs those weights directly into the forward graph — for example looping middle layers multiple passes (<strong>Looped Transformers</strong>) or reading/writing persistent memory states (<strong>MemT</strong>).
+      </p>
+      <div class="sidecar-diagram" role="img" aria-label="Frozen base model layers pass hidden state through an attached sidecar module such as a recurrent loop mixer or persistent memory block without modifying any base weights.">
+        <span class="sidecar-node">Base layers <code>W</code> <small>100% frozen</small></span>
+        <span class="sidecar-arrow" aria-hidden="true"><Arrow /></span>
+        <span class="sidecar-node accent">Sidecar module <small>loop gate / memory</small></span>
+        <span class="sidecar-arrow" aria-hidden="true"><Arrow /></span>
+        <span class="sidecar-node">Output <small>0 GB base duplication</small></span>
+      </div>
+      <ol class="steps">
+        <li><code>W′ = W</code> <span class="step-math">zero base weights are overwritten; works on BF16, FP8, STQ, or GGUF bases supported by the sidecar runtime</span></li>
+        <li><strong>Runtime note:</strong> stock <code>llama.cpp</code>, Ollama, and plain <code>vLLM --enable-lora</code> cannot run architectural sidecars. Use <code>wsp runtime install &lt;id&gt;</code> to install an isolated fork or plugin (such as <code>llama-server-memt</code>, <code>sushi</code>, or a dedicated <code>vLLM</code> venv) without overwriting your stock engines.</li>
+      </ol>
+    </section>
+
+    <p class="bridge">Here is how all three formats compare in runtime support, speed, precision, and file size.</p>
   </article>
 
   <section class="home-band" id="why-both" aria-labelledby="why-heading">
     <div class="wrap">
-      <div class="band-title"><h2 id="why-heading">Why we ship both</h2></div>
+      <div class="band-title"><h2 id="why-heading">Three formats, when to pick each</h2></div>
 
-      <div class="choice">
+      <div class="choice choice-three">
         <div class="option">
           <h3>LoRA adapter</h3>
           <p>Load it in your runtime. No bake step, no extra tools.</p>
@@ -184,6 +205,17 @@ const windowCells = patched.map(row => row.slice(0, 8));
           <p>Bake it into an unquantized copy with <code>weightspace</code>. The file itself changes, so nothing runs extra, and each value is written exactly.</p>
           <p class="works-on"><b>Works on</b> The unquantized target model only.</p>
         </div>
+        <div class="option">
+          <h3>Architectural sidecar</h3>
+          <p>Attach loop mixers or persistent memory modules over 100% frozen base weights. Requires a sidecar-aware fork or plugin — not stock <code>llama.cpp</code> or Ollama.</p>
+          <ul class="runtimes" aria-label="Runtimes with sidecar support">
+            <li><a href="https://github.com/beamivalice/sushi" target="_blank" rel="noopener noreferrer">sushi</a></li>
+            <li><a href="https://github.com/relux-works/llama.cpp-memt" target="_blank" rel="noopener noreferrer">llama-server-memt</a></li>
+            <li><a href="https://github.com/relux-works/loopedqwen" target="_blank" rel="noopener noreferrer">vLLM plugins</a></li>
+          </ul>
+          <p class="works-on"><b>Works on</b> Isolated runtimes via <code>wsp runtime install</code> (keeps stock <code>llama-server</code> &amp; <code>vllm</code> untouched).</p>
+          <p class="option-note">Every sidecar page displays an explicit runtime requirement banner before download.</p>
+        </div>
       </div>
 
       <div class="proof">
@@ -199,6 +231,11 @@ const windowCells = patched.map(row => row.slice(0, 8));
               <span class="lane-name">Baked replacement</span>
               <div class="steps-row" aria-hidden="true"><i>W′x</i><i>output</i></div>
               <span class="visually-hidden">For each token, the runtime multiplies the baked weights by the input.</span>
+            </div>
+            <div class="lane">
+              <span class="lane-name">Architectural sidecar</span>
+              <div class="steps-row" aria-hidden="true"><i>Wx (frozen)</i><i class="extra">loop / memory pass</i><i>output</i></div>
+              <span class="visually-hidden">Base weights stay frozen while the specialized runtime executes extra recurrent layer passes or persistent memory updates.</span>
             </div>
           </div>
         </div>
@@ -347,6 +384,12 @@ const windowCells = patched.map(row => row.slice(0, 8));
   /* Why we ship both: the choice first, then three drawn comparisons. No cards,
      no kickers; each row's drawing carries its point. */
   .choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 3.5rem); margin-top: 1.5rem; }
+  .choice-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
+  .sidecar-diagram { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; margin-top: 1.25rem; }
+  .sidecar-node { display: inline-flex; flex-direction: column; gap: .2rem; padding: .65rem .85rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); background: var(--color-surface-subtle); font: 600 .9rem/1.2 var(--font-ui); color: var(--color-text); }
+  .sidecar-node small { font: 400 .78rem/1.2 var(--font-mono); color: var(--color-text-muted); }
+  .sidecar-node.accent { border-color: var(--color-accent); background: transparent; color: var(--color-accent); }
+  .sidecar-arrow { color: var(--color-text-muted); display: inline-flex; align-items: center; }
   .option { border-top: 2px solid var(--color-text); padding-top: 1rem; }
   .option h3 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing: -.02em; }
   .option > p { margin-top: .5rem; max-width: 40ch; color: var(--color-text-muted); }

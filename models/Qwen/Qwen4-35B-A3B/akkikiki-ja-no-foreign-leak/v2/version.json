@@ -1,0 +1,31 @@
+{
+  "contract_version": 1,
+  "changelog": "Maintainer-extracted PEFT LoRA (4.06 MB F32; lm_head rank-4 + layers.37.linear_attn.out_proj rank-2) from akkikiki/Qwen4-35B-A3B-FP8-ja-no-foreign-leak-v5@be62ed7a9313a0d5b9a41169ee41b42c4c343772 against Qwen/Qwen4-35B-A3B-FP8@4d35041fcd017a5608bd83bb65388757919d029c (97.44% within 1 ULP BF16, rel_err_W=0.050%).",
+  "target_profile": "fp8",
+  "files": [
+    {
+      "name": "adapter_model.safetensors",
+      "role": "source",
+      "sha256": "d388d027e643669bc3e65b495a54cb7cbf43fdca405173ad75b6b1d124e36787",
+      "size_bytes": 4055560,
+      "locators": [
+        {
+          "kind": "index-path",
+          "path": "files/adapter_model.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "adapter_config.json",
+      "role": "source",
+      "sha256": "4948a0351edc70543bb807656757678901f222b1fc38ddf3764ae209fed02a2c",
+      "size_bytes": 599,
+      "locators": [
+        {
+          "kind": "index-path",
+          "path": "files/adapter_config.json"
+        }
+      ]
+    }
+  ]
+}

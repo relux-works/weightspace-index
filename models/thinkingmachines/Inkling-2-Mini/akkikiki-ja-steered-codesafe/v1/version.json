@@ -1,0 +1,31 @@
+{
+  "contract_version": 1,
+  "changelog": "Maintainer-extracted rank-1 PEFT LoRA (21.3 KB F32) from akkikiki/Inkling-2-Mini-ja-steered-codesafe-preview@16d58fdfa3326d5f687d83abf07e1a20e40b8399 against thinkingmachines/Inkling-2-Mini@c9d028302cd0f035fdf8e7e91f089a4ce94d2195 (layer 17 attention out_proj; 99.55% within 1 ULP BF16, rel_err_W=0.041%).",
+  "target_profile": "nvfp4",
+  "files": [
+    {
+      "name": "adapter_model.safetensors",
+      "role": "source",
+      "sha256": "74f51d23320d945e1ba32b5ed7aa386ec4e20206997dc021b04d38dbe29f3897",
+      "size_bytes": 21816,
+      "locators": [
+        {
+          "kind": "index-path",
+          "path": "files/adapter_model.safetensors"
+        }
+      ]
+    },
+    {
+      "name": "adapter_config.json",
+      "role": "source",
+      "sha256": "074c3c4d6b3ea29e71321a70a7658dd5539280d7f00eb7cd95c2641d92110201",
+      "size_bytes": 387,
+      "locators": [
+        {
+          "kind": "index-path",
+          "path": "files/adapter_config.json"
+        }
+      ]
+    }
+  ]
+}

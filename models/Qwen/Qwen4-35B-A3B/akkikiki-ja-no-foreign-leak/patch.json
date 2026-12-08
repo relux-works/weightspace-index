@@ -1,0 +1,30 @@
+{
+  "contract_version": 1,
+  "title": "Japanese No-Foreign-Leak LCMV Edit (v4 / v5)",
+  "summary": "Training-free closed-form LCMV edit on lm_head and layer 37 linear_attn.out_proj (2.05 MB v4 / 4.06 MB v5 PEFT LoRA extracted from akkikiki's 60 GB FP8 checkpoints) suppressing Chinese, English, and other stray foreign words in Japanese answers.",
+  "kind": "lora",
+  "authors": [
+    {
+      "name": "Yoshinari Fujinuma (akkikiki)",
+      "url": "https://huggingface.co/akkikiki"
+    }
+  ],
+  "submitter": "ivanopcode",
+  "license": "Apache-2.0",
+  "tags": [
+    "japanese",
+    "steering",
+    "weight-editing",
+    "lcmv"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "status": "active"
+    },
+    {
+      "version": 2,
+      "status": "active"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadIndex } from "../src/lib/index.ts";
+import { activeVersion } from "../src/lib/catalog.ts";
 import { renderAgentMarkdown, renderLlmsTxt } from "../src/lib/agent-doc.ts";
 
 test("llms.txt lists live bases, commit and agent.md pointer", () => {
@@ -26,7 +27,7 @@ test("agent.md is a self-contained catalog with digests, registries and policies
     assert.ok(md.includes(base.address), `includes base ${base.address}`);
     for (const patch of base.patches) {
       assert.ok(md.includes(`${base.address}/${patch.slug}`), `includes patch ${patch.slug}`);
-      const active = patch.versions.find((v) => v.status === "active");
+      const active = activeVersion(patch);
       if (active) {
         for (const f of active.files) {
           assert.ok(md.includes(`sha256:${f.sha256}`), `includes digest for ${f.name}`);

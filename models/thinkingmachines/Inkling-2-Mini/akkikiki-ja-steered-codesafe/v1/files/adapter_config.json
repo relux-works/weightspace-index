@@ -1,0 +1,15 @@
+{
+  "peft_type": "LORA",
+  "task_type": "CAUSAL_LM",
+  "base_model_name_or_path": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "inference_mode": true,
+  "fan_in_fan_out": false,
+  "r": 1,
+  "lora_alpha": 1,
+  "lora_dropout": 0.0,
+  "bias": "none",
+  "target_modules": [
+    "model.language_model.layers.17.self_attn.o_proj.linear"
+  ]
+}

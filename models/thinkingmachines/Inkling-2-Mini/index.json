@@ -6,6 +6,65 @@
     {
       "authors": [
         {
+          "name": "Yoshinari Fujinuma (akkikiki)",
+          "url": "https://huggingface.co/akkikiki"
+        }
+      ],
+      "kind": "lora",
+      "latest": 1,
+      "license": "Apache-2.0",
+      "slug": "akkikiki-ja-steered-codesafe",
+      "submitter": "ivanopcode",
+      "summary": "Training-free rank-1 weight edit on layer 17 attention output projection (21.3 KB LoRA extracted from akkikiki's 20.16 GB checkpoint) that steers Inkling-2-Mini to answer in Japanese while keeping code identifiers in ASCII.",
+      "tags": [
+        "japanese",
+        "steering",
+        "weight-editing",
+        "coding"
+      ],
+      "title": "Japanese Steering (Code-Safe, Rank-1)",
+      "versions": [
+        {
+          "assessments": [],
+          "changelog": "Maintainer-extracted rank-1 PEFT LoRA (21.3 KB F32) from akkikiki/Inkling-2-Mini-ja-steered-codesafe-preview@16d58fdfa3326d5f687d83abf07e1a20e40b8399 against thinkingmachines/Inkling-2-Mini@c9d028302cd0f035fdf8e7e91f089a4ce94d2195 (layer 17 attention out_proj; 99.55% within 1 ULP BF16, rel_err_W=0.041%).",
+          "files": [
+            {
+              "format": "safetensors",
+              "locators": [
+                {
+                  "kind": "index-path",
+                  "path": "akkikiki-ja-steered-codesafe/v1/files/adapter_model.safetensors"
+                }
+              ],
+              "name": "adapter_model.safetensors",
+              "role": "source",
+              "sha256": "74f51d23320d945e1ba32b5ed7aa386ec4e20206997dc021b04d38dbe29f3897",
+              "size_bytes": 21816
+            },
+            {
+              "format": "json",
+              "locators": [
+                {
+                  "kind": "index-path",
+                  "path": "akkikiki-ja-steered-codesafe/v1/files/adapter_config.json"
+                }
+              ],
+              "name": "adapter_config.json",
+              "role": "source",
+              "sha256": "074c3c4d6b3ea29e71321a70a7658dd5539280d7f00eb7cd95c2641d92110201",
+              "size_bytes": 387
+            }
+          ],
+          "runs": [],
+          "status": "active",
+          "target_profile": "nvfp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "authors": [
+        {
           "name": "Eric E. (Tensorbend.ai Research)",
           "url": "https://huggingface.co/Ex0bit"
         }

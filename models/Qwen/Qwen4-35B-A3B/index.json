@@ -6,6 +6,101 @@
     {
       "authors": [
         {
+          "name": "Yoshinari Fujinuma (akkikiki)",
+          "url": "https://huggingface.co/akkikiki"
+        }
+      ],
+      "kind": "lora",
+      "latest": 2,
+      "license": "Apache-2.0",
+      "slug": "akkikiki-ja-no-foreign-leak",
+      "submitter": "ivanopcode",
+      "summary": "Training-free closed-form LCMV edit on lm_head and layer 37 linear_attn.out_proj (2.05 MB v4 / 4.06 MB v5 PEFT LoRA extracted from akkikiki's 60 GB FP8 checkpoints) suppressing Chinese, English, and other stray foreign words in Japanese answers.",
+      "tags": [
+        "japanese",
+        "steering",
+        "weight-editing",
+        "lcmv"
+      ],
+      "title": "Japanese No-Foreign-Leak LCMV Edit (v4 / v5)",
+      "versions": [
+        {
+          "assessments": [],
+          "changelog": "Maintainer-extracted PEFT LoRA (2.05 MB F32; lm_head rank-2 + layers.37.linear_attn.out_proj rank-2) from akkikiki/Qwen4-35B-A3B-FP8-ja-no-foreign-leak-v4@f1c8a6ce6cc106d87930a032d4e35a8d142500e9 against Qwen/Qwen4-35B-A3B-FP8@4d35041fcd017a5608bd83bb65388757919d029c (97.90% within 1 ULP BF16, rel_err_W=0.043%).",
+          "files": [
+            {
+              "format": "safetensors",
+              "locators": [
+                {
+                  "kind": "index-path",
+                  "path": "akkikiki-ja-no-foreign-leak/v1/files/adapter_model.safetensors"
+                }
+              ],
+              "name": "adapter_model.safetensors",
+              "role": "source",
+              "sha256": "bd958b455af80c18f18ef137ad40c4ae71aa32927cb18471d380759fd45f919a",
+              "size_bytes": 2052616
+            },
+            {
+              "format": "json",
+              "locators": [
+                {
+                  "kind": "index-path",
+                  "path": "akkikiki-ja-no-foreign-leak/v1/files/adapter_config.json"
+                }
+              ],
+              "name": "adapter_config.json",
+              "role": "source",
+              "sha256": "30cc0bba4207d694a88a32cef7ee37118146a8a07f721935945f14f08747edd5",
+              "size_bytes": 599
+            }
+          ],
+          "runs": [],
+          "status": "active",
+          "target_profile": "fp8",
+          "version": 1
+        },
+        {
+          "assessments": [],
+          "changelog": "Maintainer-extracted PEFT LoRA (4.06 MB F32; lm_head rank-4 + layers.37.linear_attn.out_proj rank-2) from akkikiki/Qwen4-35B-A3B-FP8-ja-no-foreign-leak-v5@be62ed7a9313a0d5b9a41169ee41b42c4c343772 against Qwen/Qwen4-35B-A3B-FP8@4d35041fcd017a5608bd83bb65388757919d029c (97.44% within 1 ULP BF16, rel_err_W=0.050%).",
+          "files": [
+            {
+              "format": "safetensors",
+              "locators": [
+                {
+                  "kind": "index-path",
+                  "path": "akkikiki-ja-no-foreign-leak/v2/files/adapter_model.safetensors"
+                }
+              ],
+              "name": "adapter_model.safetensors",
+              "role": "source",
+              "sha256": "d388d027e643669bc3e65b495a54cb7cbf43fdca405173ad75b6b1d124e36787",
+              "size_bytes": 4055560
+            },
+            {
+              "format": "json",
+              "locators": [
+                {
+                  "kind": "index-path",
+                  "path": "akkikiki-ja-no-foreign-leak/v2/files/adapter_config.json"
+                }
+              ],
+              "name": "adapter_config.json",
+              "role": "source",
+              "sha256": "4948a0351edc70543bb807656757678901f222b1fc38ddf3764ae209fed02a2c",
+              "size_bytes": 599
+            }
+          ],
+          "runs": [],
+          "status": "active",
+          "target_profile": "fp8",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "authors": [
+        {
           "name": "kabe0515",
           "url": "https://huggingface.co/kabe0515"
         }

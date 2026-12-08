@@ -1,0 +1,26 @@
+{
+  "contract_version": 1,
+  "title": "Japanese Steering (Code-Safe, Rank-1)",
+  "summary": "Training-free rank-1 weight edit on layer 17 attention output projection (21.3 KB LoRA extracted from akkikiki's 20.16 GB checkpoint) that steers Inkling-2-Mini to answer in Japanese while keeping code identifiers in ASCII.",
+  "kind": "lora",
+  "authors": [
+    {
+      "name": "Yoshinari Fujinuma (akkikiki)",
+      "url": "https://huggingface.co/akkikiki"
+    }
+  ],
+  "submitter": "ivanopcode",
+  "license": "Apache-2.0",
+  "tags": [
+    "japanese",
+    "steering",
+    "weight-editing",
+    "coding"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "status": "active"
+    }
+  ]
+}

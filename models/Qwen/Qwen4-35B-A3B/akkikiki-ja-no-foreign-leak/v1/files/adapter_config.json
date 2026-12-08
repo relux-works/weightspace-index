@@ -1,0 +1,24 @@
+{
+  "peft_type": "LORA",
+  "task_type": "CAUSAL_LM",
+  "base_model_name_or_path": "Qwen/Qwen4-35B-A3B-FP8",
+  "revision": "4d35041fcd017a5608bd83bb65388757919d029c",
+  "inference_mode": true,
+  "fan_in_fan_out": false,
+  "r": 2,
+  "lora_alpha": 2,
+  "rank_pattern": {
+    "lm_head": 2,
+    "model.language_model.layers.37.linear_attn.out_proj": 2
+  },
+  "alpha_pattern": {
+    "lm_head": 2,
+    "model.language_model.layers.37.linear_attn.out_proj": 2
+  },
+  "lora_dropout": 0.0,
+  "bias": "none",
+  "target_modules": [
+    "lm_head",
+    "model.language_model.layers.37.linear_attn.out_proj"
+  ]
+}
